@@ -233,3 +233,22 @@ python eval/load_test.py --path /api/chat --token <JWT> --requests 60 --concurre
 | `401` on every request | Token expired, or `JWT_SECRET` / `JWT_ISSUER` / `JWT_AUDIENCE` changed since minting | Re-run `python scripts/mint_demo_tokens.py` |
 | LangSmith `403 Forbidden` | Key and endpoint region mismatch | Set or clear `LANGSMITH_ENDPOINT` to match your account |
 | Answer says no evidence found | User's groups do not include the document's groups, or ingestion not finished | Check the Documents tab and the ingestion job status |
+
+## 10. Deploy to AWS (CI/CD)
+
+The live deployment is one EC2 t3.small in `eu-north-1` that also hosts TripPolicy Copilot. Push to `main` and
+`.github/workflows/cicd.yaml` tests, builds, pushes to ECR and deploys. One-time setup:
+
+1. **ECR repository** `needtoknow` (scan on push, keep the last 5 images).
+2. **CI IAM user** `needtoknow-ci` with push rights on that repository only. Its keys go into the GitHub repo
+   secrets `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, plus `AWS_REGION` and `ECR_REPOSITORY_NAME`.
+3. **EC2 instance role** with ECR pull, `bedrock:InvokeModel*`, `bedrock:ApplyGuardrail` and access to the one S3
+   bucket. Launch with IMDSv2 required and hop limit 2, so the container can use the role.
+4. **Security group:** ports 22 and 8000 from your own IP only.
+5. **On the host:** Docker, AWS CLI v2, and a GitHub Actions runner registered to the repo with the label
+   `needtoknow-ec2`, installed as a service.
+6. **`/opt/needtoknow/.env`** (mode 600): your `.env` **without** `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`.
+   The deploy job refuses to run if static keys are present.
+
+A stopped instance keeps the containers (`--restart unless-stopped`), so starting it again brings the app back
+in about two minutes. The public IP changes on each start unless an Elastic IP is attached.

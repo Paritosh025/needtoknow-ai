@@ -136,9 +136,13 @@ Six tables, all keyed by `tenant_id` (`infra/schema.sql`):
 `.github/workflows/cicd.yaml` ("NeedToKnow CI/CD"):
 1. **Integration:** ruff, pytest (136 tests), guardrail eval and mock RAG eval, all offline.
 2. **Delivery:** multi-stage Docker build (`python:3.12.11-slim-bookworm`, non-root user) pushed to Amazon ECR.
-3. **Deployment:** a self-hosted runner on EC2 (`needtoknow-ec2`) pulls the image, validates required secrets,
-   replaces the container and checks `/health` and `/ready` before finishing. Runtime settings live in
-   `/opt/needtoknow/.env` on the instance.
+3. **Deployment:** a self-hosted runner on EC2 (`needtoknow-ec2`) logs in to ECR with the instance role, pulls the
+   image, validates the host configuration, replaces the container and checks `/health` and `/ready` before
+   finishing. Runtime settings live in `/opt/needtoknow/.env` on the instance (mode 600).
+
+**Credentials, least privilege:** GitHub holds only a CI user that can push to this one ECR repository. The EC2 host
+has no AWS keys: its instance role (IMDSv2) grants ECR pull, Bedrock and access to the one S3 bucket. The host is a
+t3.small shared with TripPolicy Copilot, reachable only from the owner's IP and started on demand.
 
 ## 10. Measured results
 

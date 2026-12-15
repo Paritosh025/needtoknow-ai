@@ -2,6 +2,10 @@
 
 **A permission-aware enterprise knowledge assistant on AWS Bedrock, Pinecone and LangGraph.**
 
+> **Live deployment:** running on AWS EC2 (eu-north-1), deployed automatically by GitHub Actions on every push to
+> `main`. The server is IP-restricted and started on demand to stay within budget, so there is no public URL;
+> a live walkthrough is available on request.
+
 Employees ask questions about internal documents (HR, legal, engineering, finance). Every answer is generated
 only from documents that employee is entitled to see (tenant + group ACLs). Input and output pass through guardrails,
 and every request leaves an audit record.
@@ -190,15 +194,19 @@ Load test against a running server: `python eval/load_test.py --path /api/chat -
 1. **Integration** (GitHub-hosted runner): `ruff check`, `pytest`, the guardrail eval and the mock RAG eval.
    Nothing ships if any of them fail.
 2. **Delivery**: builds the multi-stage Docker image and pushes it to **Amazon ECR**, tagged with the commit SHA.
-3. **Deployment** (self-hosted runner on **EC2**): pulls the image, validates secrets, and replaces the container.
-   It then verifies `/health` and `/ready`.
+3. **Deployment** (self-hosted runner on **EC2**): logs in to ECR with the **instance role**, pulls the image,
+   validates the host configuration and replaces the container. It then verifies `/health` and `/ready`.
 
 The image is multi-stage, runs as non-root uid 10001 from a pinned `python:3.12.11-slim-bookworm` base, and has a
 `HEALTHCHECK` on `/health`.
 
-GitHub secrets used: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `S3_BUCKET`, `ECR_REPOSITORY_NAME`,
-`PINECONE_API_KEY`, and optionally `LANGSMITH_API_KEY`, `BEDROCK_GUARDRAIL_ID` / `BEDROCK_GUARDRAIL_VERSION`.
-`DATABASE_URL` and `JWT_SECRET` live in `/opt/needtoknow/.env` on the EC2 host.
+Credentials are split by job, with least privilege:
+- **GitHub secrets** hold only a CI user's keys (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`), `AWS_REGION` and
+  `ECR_REPOSITORY_NAME`. That IAM user can push to this one ECR repository and nothing else.
+- **The EC2 host has no AWS keys.** Its instance role (IMDSv2, hop limit 2 so containers can use it) allows ECR pull,
+  Bedrock invoke/guardrail calls and access to the one S3 bucket.
+- **App settings** (`DATABASE_URL`, `JWT_SECRET`, `PINECONE_API_KEY`, `S3_BUCKET`, LangSmith, guardrail id) live in
+  `/opt/needtoknow/.env` on the host (mode 600). The deploy job refuses to start if static AWS keys appear there.
 
 IAM permissions the runtime needs: `bedrock:InvokeModel`, `bedrock:InvokeModelWithResponseStream`,
 `bedrock:ApplyGuardrail` (if used), plus `s3:PutObject`, `s3:GetObject` and `s3:ListBucket` (for `HeadBucket`) on the bucket.
