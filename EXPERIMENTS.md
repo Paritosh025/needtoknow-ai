@@ -337,3 +337,10 @@ test from a separate host against the EC2 deployment.
 | Output leak catch rate | 93.3% → **100%** | same |
 | Streaming time-to-first-token vs full answer | 2.18 s vs 2.82 s | section 5 |
 | Ingestion embedding, 1 → 4 workers | 5.7 s → 2.2 s (2.6×) | section 6 |
+
+### Re-run with fresh keys (2026-12-15)
+Same 33 questions, no tuning, run from the laptop against live Bedrock, Pinecone and Neon:
+hit-rate@5 1.0, answers **29/29**, refusals 4/4, forbidden-document exposures **0**, LLM-judged faithfulness 0.991
+(one answer scored slightly below 1.0), judge share again 21/200 passages (10.5%), latency p50 / p95 **1.53 s / 2.05 s**
+(faster than the 2.37 / 3.63 s saved run). File: `eval/results/rag_live_recheck_2026-12-15.json`.
+
