@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv
+.hf
+.git
+.github
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+tests
+eval
+docs
+*.md

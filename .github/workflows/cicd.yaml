@@ -1,0 +1,354 @@
+
+name: NeedToKnow CI/CD
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+      - docs/**
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: needtoknow-deployment
+  cancel-in-progress: false
+
+jobs:
+
+  # ==========================================
+  # 1. CONTINUOUS INTEGRATION
+  # ==========================================
+
+  integration:
+    name: Continuous Integration
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install Dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      - name: Unit, API and Tenant-Isolation Tests (offline)
+        run: pytest -rA --durations=5
+
+      - name: Guardrail Red-Team Eval (offline, regex layer)
+        run: python eval/run_guardrail_eval.py
+
+      - name: RAG Eval Harness Smoke Test (mock mode)
+        run: python eval/run_rag_eval.py --mock
+
+  # ==========================================
+  # 2. CONTINUOUS DELIVERY - BUILD AND PUSH ECR
+  # ==========================================
+
+  build-and-push-ecr-image:
+    name: Continuous Delivery
+    needs: integration
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v5
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and Push Docker Image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY_NAME }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          test -n "$ECR_REGISTRY"
+          test -n "$ECR_REPOSITORY"
+
+          IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+
+          echo "Building Docker image..."
+          docker build -t "$IMAGE" .
+
+          echo "Pushing image to Amazon ECR..."
+          docker push "$IMAGE"
+
+          echo "Docker image pushed successfully"
+
+  # ==========================================
+  # 3. CONTINUOUS DEPLOYMENT - EC2
+  # ==========================================
+
+  continuous-deployment:
+    name: Continuous Deployment
+    needs: build-and-push-ecr-image
+
+    runs-on: [self-hosted, linux, x64, needtoknow-ec2]
+    environment: production
+
+    steps:
+
+      # ----------------------------------------
+      # AWS AUTHENTICATION
+      # ----------------------------------------
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # ----------------------------------------
+      # CONSTRUCT DOCKER IMAGE URI
+      # ----------------------------------------
+
+      - name: Construct ECR Image URI
+        id: image
+        env:
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY_NAME }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          ACCOUNT_ID=$(aws sts get-caller-identity \
+            --query Account \
+            --output text)
+
+          REGISTRY="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+
+          IMAGE="${REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
+
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "ECR image URI constructed successfully"
+
+      # ----------------------------------------
+      # PULL IMAGE
+      # ----------------------------------------
+
+      - name: Pull Docker Image
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+        run: |
+          set -euo pipefail
+          docker pull "$IMAGE"
+
+      # ----------------------------------------
+      # VALIDATE APPLICATION SECRETS
+      # ----------------------------------------
+
+      - name: Validate Application Secrets
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+
+          PINECONE_API_KEY: ${{ secrets.PINECONE_API_KEY }}
+
+          BEDROCK_EMBED_MODEL: amazon.titan-embed-text-v2:0
+          BEDROCK_CHAT_MODEL: amazon.nova-lite-v1:0
+          EMBED_DIM: "1024"
+          PINECONE_INDEX_NAME: needtoknow-index
+          PINECONE_CLOUD: aws
+          PINECONE_REGION: us-east-1
+          PINECONE_READY_TIMEOUT: "180"
+
+        run: |
+          set -euo pipefail
+
+          REQUIRED=(
+            AWS_ACCESS_KEY_ID
+            AWS_SECRET_ACCESS_KEY
+            AWS_REGION
+            S3_BUCKET
+            PINECONE_API_KEY
+          )
+
+          MISSING=()
+          for name in "${REQUIRED[@]}"; do
+            if [ -z "${!name:-}" ]; then
+              MISSING+=("$name")
+            fi
+          done
+
+          if [ "${#MISSING[@]}" -gt 0 ]; then
+            printf '::error::Missing required production environment secrets: %s\n' "${MISSING[*]}"
+            exit 1
+          fi
+
+          RUNTIME_ENV_FILE=/opt/needtoknow/.env
+          if [ ! -r "$RUNTIME_ENV_FILE" ]; then
+            echo "::error::Missing readable EC2 runtime environment file: $RUNTIME_ENV_FILE"
+            exit 1
+          fi
+
+          for key in DATABASE_URL JWT_SECRET; do
+            if ! sed -E "s/^[[:space:]]*${key}[[:space:]]*=[[:space:]]*/${key}=/" "$RUNTIME_ENV_FILE" \
+              | grep -Eq "^${key}=[^[:space:]#]+"; then
+              echo "::error::${key} is missing or empty in $RUNTIME_ENV_FILE"
+              exit 1
+            fi
+          done
+
+          echo "Required production secrets and EC2 runtime configuration are available"
+
+      # ----------------------------------------
+      # STOP EXISTING CONTAINER
+      # ----------------------------------------
+
+      - name: Stop Old Container
+        run: |
+          docker rm -f needtoknow || true
+
+      # ----------------------------------------
+      # START NEW CONTAINER WITH GITHUB SECRETS
+      # ----------------------------------------
+
+      - name: Start New Container
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+
+          # AWS
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_REGION }}
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+
+          # Bedrock
+          BEDROCK_EMBED_MODEL: amazon.titan-embed-text-v2:0
+          BEDROCK_CHAT_MODEL: amazon.nova-lite-v1:0
+          EMBED_DIM: "1024"
+
+          # Pinecone
+          PINECONE_API_KEY: ${{ secrets.PINECONE_API_KEY }}
+          PINECONE_INDEX_NAME: needtoknow-index
+          PINECONE_CLOUD: aws
+          PINECONE_REGION: us-east-1
+          PINECONE_READY_TIMEOUT: "180"
+
+          # LangSmith observability (content hidden)
+          LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
+          LANGSMITH_PROJECT: needtoknow
+          LANGSMITH_ENDPOINT: ${{ vars.LANGSMITH_ENDPOINT }}
+          LANGSMITH_DISABLED: "false"
+          LANGSMITH_CAPTURE_CONTENT: "false"
+
+          # Guardrails (optional managed layer)
+          BEDROCK_GUARDRAIL_ID: ${{ secrets.BEDROCK_GUARDRAIL_ID }}
+          BEDROCK_GUARDRAIL_VERSION: ${{ secrets.BEDROCK_GUARDRAIL_VERSION }}
+
+          # Application
+          HITL_ENABLED: "true"
+          MEMORY_TURNS: "6"
+          MAX_REWRITES: "2"
+
+        run: |
+          set -euo pipefail
+
+          NORMALIZED_ENV_FILE="$RUNNER_TEMP/needtoknow-runtime.env"
+          umask 077
+          trap 'rm -f "$NORMALIZED_ENV_FILE"' EXIT
+          sed -E 's/^[[:space:]]*([A-Z0-9_]+)[[:space:]]*=[[:space:]]*/\1=/' \
+            /opt/needtoknow/.env > "$NORMALIZED_ENV_FILE"
+
+          docker run -d \
+            --name needtoknow \
+            --restart unless-stopped \
+            --env-file "$NORMALIZED_ENV_FILE" \
+            -e AWS_ACCESS_KEY_ID \
+            -e AWS_SECRET_ACCESS_KEY \
+            -e AWS_REGION \
+            -e AWS_DEFAULT_REGION \
+            -e S3_BUCKET \
+            -e BEDROCK_EMBED_MODEL \
+            -e BEDROCK_CHAT_MODEL \
+            -e EMBED_DIM \
+            -e PINECONE_API_KEY \
+            -e PINECONE_INDEX_NAME \
+            -e PINECONE_CLOUD \
+            -e PINECONE_REGION \
+            -e PINECONE_READY_TIMEOUT \
+            -e LANGSMITH_API_KEY \
+            -e LANGSMITH_PROJECT \
+            -e LANGSMITH_ENDPOINT \
+            -e LANGSMITH_DISABLED \
+            -e LANGSMITH_CAPTURE_CONTENT \
+            -e BEDROCK_GUARDRAIL_ID \
+            -e BEDROCK_GUARDRAIL_VERSION \
+            -e HITL_ENABLED \
+            -e MAX_REWRITES \
+            -e MEMORY_TURNS \
+            -p 8000:8000 \
+            "$IMAGE"
+
+      # ----------------------------------------
+      # VERIFY DEPLOYMENT
+      # ----------------------------------------
+
+      - name: Verify Deployment
+        run: |
+          set -euo pipefail
+
+          sleep 10
+
+          if ! docker inspect \
+            -f '{{.State.Running}}' \
+            needtoknow | grep -qx true; then
+
+            echo "::error::Container is not running"
+            docker logs --tail 100 needtoknow
+            exit 1
+          fi
+
+          curl --fail --silent --show-error \
+            --retry 5 \
+            --retry-delay 3 \
+            http://127.0.0.1:8000/health
+
+          # /ready pings Postgres, Pinecone and S3; a failure here means the config on the host is wrong.
+          curl --fail --silent --show-error \
+            --retry 5 \
+            --retry-delay 5 \
+            --retry-all-errors \
+            http://127.0.0.1:8000/ready
+
+          echo "NeedToKnow deployed successfully"
+
+      # ----------------------------------------
+      # CLEANUP
+      # ----------------------------------------
+
+      - name: Clean Unused Docker Images
+        run: |
+          docker image prune -f

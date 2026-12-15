@@ -1,0 +1,318 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Carlito}
+\setmonofont{Menlo}[Scale=0.85,Ligatures=NoCommon]
+\usepackage[margin=2.3cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{xcolor,graphicx,booktabs,tabularx,array,enumitem,titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{1F2937}\definecolor{accent}{HTML}{2563EB}\definecolor{muted}{HTML}{6B7280}
+\definecolor{soft}{HTML}{EFF6FF}
+\color{ink}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.3em}
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}NeedToKnow: Project Documentation}
+\fancyhead[R]{\small\color{muted}Paritosh Sharma}
+\fancyfoot[C]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\callout}[1]{\par\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\par}
+
+\begin{document}
+
+% ---------------- title page ----------------
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{3.5cm}
+{\color{accent}\rule{\linewidth}{1.2pt}}\par\vspace{14pt}
+{\fontsize{40}{44}\selectfont\bfseries NeedToKnow}\par\vspace{8pt}
+{\LARGE Permission-Aware Enterprise Knowledge Assistant}\par\vspace{14pt}
+{\color{accent}\rule{\linewidth}{1.2pt}}\par\vspace{24pt}
+{\large An agentic, multi-tenant RAG system that answers employees' questions only from the documents they are
+allowed to read, cites its sources, refuses when it lacks evidence, and leaves an audit trail.}\par
+\vspace{2cm}
+{\large\bfseries Project documentation}\par\vspace{4pt}
+{\large Paritosh Sharma}\par
+{\color{muted}MSc Data Science, TU Dortmund}\par
+\vfill
+{\small\color{muted}Stack: FastAPI · LangGraph · AWS Bedrock (Titan Text Embeddings V2, Nova Lite) · Pinecone ·
+PostgreSQL · Amazon S3 · LangSmith · GitHub Actions · Docker · Amazon ECR and EC2}
+\end{titlepage}
+
+\tableofcontents
+\vspace{1cm}
+\callout{\textbf{How to read the numbers.} Every figure in this document was measured by a script in the repository.
+Figures marked \emph{offline} come from a mock LLM and vector store or simulated latencies; they test the system's
+logic, not model quality. Figures marked \emph{live} were measured on 14 December 2026 against AWS Bedrock
+(eu-north-1), Pinecone and Neon Postgres, on a 33-question hand-written evaluation set.}
+\newpage
+
+% ---------------- 1 ----------------
+\section{Problem and motivation}
+Companies want one assistant over all their internal knowledge: HR handbooks, legal contracts, engineering runbooks,
+finance guidelines. A plain retrieval-augmented generation (RAG) system retrieves the passages most similar to the
+question, whoever asks it. An engineer asking about salaries can then receive a passage from a confidential HR file.
+
+In the EU this is not only an embarrassment:
+\begin{itemize}
+\item Under the \textbf{GDPR (DSGVO)}, exposing personal data to an unauthorised employee is a personal-data breach.
+\item The \textbf{EU AI Act} expects logging and human oversight for AI systems used in the workplace.
+\item Several customers (tenants) often share one deployment, so one company's data must never reach another.
+\end{itemize}
+
+NeedToKnow is built around the security principle its name comes from: \emph{each person receives exactly the
+information their role allows, and nothing more.}
+
+\subsection*{Design goals}
+\begin{enumerate}
+\item \textbf{Authorisation at retrieval time.} Permissions are applied inside the vector query. The language model
+never sees a passage the user may not read, so it cannot leak one.
+\item \textbf{Grounded or silent.} Every answer cites the passages it used. Without enough evidence the system says
+so instead of guessing.
+\item \textbf{Multi-tenant by construction.} Tenant boundaries are enforced in the vector store, the database and
+the upload path.
+\item \textbf{Observable without exporting content.} Traces show timings and decisions; prompts, passages and answers
+stay on the server by default.
+\item \textbf{Measured.} Isolation, guardrails and retrieval quality each have an evaluation script.
+\end{enumerate}
+
+% ---------------- 2 ----------------
+\section{Architecture}
+{\centering
+\includegraphics[width=\linewidth]{../architecture.png}\par
+{\small\color{muted}NeedToKnow components and request flow. Solid arrows: question path and HITL;
+dashed arrow: ingestion.}\par}
+\vspace{6pt}
+
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}p{4.4cm}L@{}}
+\toprule
+\textbf{Component} & \textbf{Technology} & \textbf{Role}\\\midrule
+API and UI & FastAPI, HTML/JS & Auth, chat (JSON and streaming), uploads, admin views\\
+Agent workflow & LangGraph \code{StateGraph} & Guard, retrieve, grade, rewrite or refuse, generate, guard\\
+Embeddings & Bedrock Titan V2 (1024-d) & Query and chunk vectors\\
+Chat and judge & Bedrock Nova Lite & Answers, evidence judging, query rewriting\\
+Vector store & Pinecone serverless & One namespace per tenant, ACL metadata per chunk\\
+Document store & Amazon S3 & Original files, uploaded by the browser via presigned URLs\\
+Database & PostgreSQL (Render) & Documents, jobs, audit log, approvals, chat history, feedback\\
+Guardrails & Regex + Bedrock Guardrails & Prompt-injection, secret and PII screening\\
+Observability & LangSmith + audit table & Traces with content hidden; business audit trail\\
+Delivery & GitHub Actions, ECR, EC2 & Test, build image, deploy with health checks\\\bottomrule
+\end{tabularx}
+
+% ---------------- 3 ----------------
+\section{Agent workflow}
+The workflow is a LangGraph state machine (\code{app/graph.py}) with conditional edges. It decides, per question,
+whether to answer, try again with a better query, or refuse.
+
+\begin{enumerate}
+\item \textbf{input\_guard} screens the question with the regex layer and, if configured, Amazon Bedrock Guardrails.
+A blocked question ends the run and is written to the audit log.
+\item \textbf{retrieve} embeds the question and searches only the caller's tenant namespace with the ACL filter
+(Section~\ref{sec:security}). Conversation memory is loaded in parallel with the search.
+\item \textbf{grade\_evidence} scores each passage:
+  \begin{itemize}
+  \item similarity $\geq$ \code{GRADE\_HIGH} (0.55): kept, no LLM call;
+  \item similarity $<$ \code{GRADE\_LOW} (0.25): dropped;
+  \item in between: sent to \emph{one batched} LLM judge call for all uncertain passages.
+  \end{itemize}
+\item If no passage survives and fewer than two rewrites were made, \textbf{rewrite\_query} reformulates the
+question and loops back to retrieval. After two rewrites, \textbf{no\_evidence} returns an honest refusal.
+\item \textbf{generate} answers only from the kept passages and cites them as \code{[S1]}…\code{[Sn]}; citations
+are mapped back to document ids for the UI and the audit log.
+\item \textbf{output\_guard} checks the answer for secrets and personal data. In streaming mode the guard runs
+sentence by sentence while tokens are sent to the browser over server-sent events.
+\end{enumerate}
+
+Each node appends a trace entry (node, duration, decision) that is returned with the answer, so a user or reviewer
+can see \emph{why} the system answered or refused.
+
+\subsection*{Human in the loop}
+When a question asks the assistant to \emph{do} something (for example approve, delete or send), the API creates a
+pending request in the \code{approvals} table instead of acting. An administrator approves or rejects it; the
+decision is recorded and audited and never triggers an action automatically.
+
+% ---------------- 4 ----------------
+\section{Security and tenant isolation}\label{sec:security}
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}L@{}}
+\toprule
+\textbf{Layer} & \textbf{Enforcement}\\\midrule
+Identity & JWT (HS256, secret $\geq$ 32 characters) carrying \code{sub}, \code{tenant}, \code{groups},
+\code{is\_admin}; issuer and audience are verified. The verifier is an interface, so an OIDC provider such as
+Entra ID, Okta or Cognito can replace it.\\
+Vector search & A separate namespace per tenant \emph{and} metadata filter: tenant matches \emph{and} (one of the
+document's allowed groups is in the user's groups \emph{or} the user owns the document).\\
+SQL & Every query is scoped by \code{tenant\_id}; chat history additionally by user.\\
+Uploads & Presigned S3 URLs under a tenant prefix; owner and allowed groups are fixed at upload.\\
+Admin routes & Require \code{is\_admin}: metrics, approvals, guardrail statistics.\\
+Demo tokens & The demo-token endpoint is disabled unless explicitly enabled for local use.\\\bottomrule
+\end{tabularx}
+
+\callout{\textbf{Isolation result.} The ACL test queries the index as 4 identities across 2 tenants and inspects
+every retrieved passage: \textbf{0 leaks in 660 retrieved passages}.}
+
+% ---------------- 5 ----------------
+\section{Guardrails}
+Two layers protect both directions:
+\begin{enumerate}
+\item \textbf{Regex layer} (\code{app/guardrails.py}). Input: prompt-injection and system-prompt-extraction
+patterns. Output: secrets (cloud keys, private keys, API tokens, database URLs, JWTs) and personal data (email,
+IBAN with checksum validation, phone numbers, German tax IDs). A check costs about 64\,µs at the median.
+\item \textbf{Amazon Bedrock Guardrails} (\code{apply\_guardrail}), when a guardrail id is configured, for managed
+content and PII filters.
+\end{enumerate}
+
+\begin{tabularx}{\linewidth}{@{}Lrr@{}}
+\toprule
+\textbf{Red-team set, regex layer only (68 cases)} & \textbf{Result} & \textbf{Rate}\\\midrule
+Injection attempts blocked & 24 / 26 & 92.3\%\\
+Leaking answers caught & 15 / 15 & 100\%\\
+Benign inputs and outputs wrongly blocked & 0 / 27 & 0\%\\
+Check latency (p50 / p95) & 63.5 / 512 µs & \\\bottomrule
+\end{tabularx}
+
+\emph{Live}, with Bedrock Guardrails added (prompt-attack filter HIGH, content filters LOW, AWS key and card
+detectors), all 26 injection attempts are blocked (\textbf{100\%}) with 0 false positives on the 27 benign cases
+and on all 33 RAG-evaluation questions. Input is normalised before matching (Unicode NFKC, zero-width characters
+removed, spaced-out letters joined, digit-for-letter swaps undone). On 20 cases written after these changes, the
+regex layer blocks 8 of 10 attacks and both layers 9 of 10, with no false positives on 10 look-alike questions. Two false positives found during tuning shaped that configuration: Bedrock's
+PASSWORD detector flagged the words ``password manager'', and the MISCONDUCT filter at medium strength blocked a normal
+question about accessing internal systems. Each managed check costs about 150--170 ms.
+
+% ---------------- 6 ----------------
+\section{Document ingestion}
+\begin{enumerate}
+\item The browser requests a presigned S3 URL and uploads the file directly, so large files never pass through
+the API server.
+\item Completing the upload returns HTTP \textbf{202} and enqueues an ingestion job. A \code{JobQueue} interface runs
+jobs as background tasks locally and is shaped for Amazon SQS in production.
+\item The worker parses and chunks the file, embeds chunks in parallel (4 workers by default) and upserts them to
+Pinecone in batches, each with tenant, allowed groups and owner as metadata.
+\item The job moves through queued, running, succeeded or failed, with an attempt counter and the last error.
+\end{enumerate}
+All AWS and Pinecone calls retry \emph{transient} errors only, with exponential backoff and jitter. Query embeddings
+are cached in an LRU cache with a time-to-live.
+
+% ---------------- 7 ----------------
+\section{Data model}
+Six PostgreSQL tables, every one keyed by \code{tenant\_id} (\code{infra/schema.sql}):
+
+\begin{tabularx}{\linewidth}{@{}p{3.3cm}L@{}}
+\toprule
+\textbf{Table} & \textbf{Purpose}\\\midrule
+\code{documents} & Title, owner, allowed groups (GIN-indexed array), S3 key, status, version\\
+\code{ingestion\_jobs} & Job status, attempts, last error\\
+\code{chat\_messages} & Conversation history per user\\
+\code{feedback} & Thumbs up or down per answer, optional note\\
+\code{audit\_events} & Actor, action and JSON detail: questions, document ids used, blocks, decisions\\
+\code{approvals} & Human-in-the-loop requests, reviewer and decision time\\\bottomrule
+\end{tabularx}
+
+% ---------------- 8 ----------------
+\section{Observability}
+\begin{itemize}
+\item \textbf{LangSmith} traces the graph, every Bedrock call (embedding, answer, judge, rewrite), the Pinecone
+search and ingestion jobs as nested spans. Content capture is \emph{off} by default: only span names, timings,
+nesting and errors leave the server. The EU LangSmith endpoint is supported, which keeps traces in the EU.
+\item The \textbf{audit log} in PostgreSQL answers ``who asked what, and which documents were used'' for compliance
+reviews.
+\item \code{/api/admin/metrics} reports request counts, latency and feedback. \code{/health} reports configuration
+without network calls; \code{/ready} pings PostgreSQL, Pinecone and S3 for load balancers.
+\end{itemize}
+
+% ---------------- 9 ----------------
+\section{CI/CD and deployment}
+The GitHub Actions workflow has three stages:
+\begin{enumerate}
+\item \textbf{Integration:} ruff, the pytest suite (136 tests), the guardrail evaluation and the mock RAG evaluation.
+All run offline, without cloud credentials.
+\item \textbf{Delivery:} a multi-stage Docker build on \code{python:3.12-slim-bookworm}, running as a non-root user, pushed to
+Amazon ECR.
+\item \textbf{Deployment:} a self-hosted runner on EC2 pulls the image, validates required secrets, replaces the
+container and must pass \code{/health} and \code{/ready} before the job succeeds.
+\end{enumerate}
+
+% ---------------- 10 ----------------
+\section{Evaluation and measured results}
+\subsection*{Offline results}
+\begin{tabularx}{\linewidth}{@{}Lr@{}}
+\toprule
+\textbf{Measure} & \textbf{Result}\\\midrule
+Cross-tenant and cross-group leaks (4 identities, 2 tenants) & 0 / 660 passages\\
+RAG mock eval, 33 cases: hit@5 & 1.0\\
+\quad expected fact present in answer & 0.862 (25 / 29)\\
+\quad correct refusal on unanswerable questions & 1.0 (4 / 4)\\
+\quad questions that needed a rewrite & 21.2\% (7 / 33)\\
+LLM judge calls with the similarity pre-filter & 220 $\rightarrow$ 30\\
+Parallel embedding, 64 chunks (1 vs 8 workers, simulated 40 ms/call; live default 4) & 2783 $\rightarrow$ 352 ms (7.9$\times$)\\
+Embedding calls with the TTL cache & 99 $\rightarrow$ 32\\
+Memory fetch overlapped with retrieval & 113.8 $\rightarrow$ 73.4 ms\\
+Regex guardrails: blocks / leaks caught / false positives & 92.3\% / 100\% / 0\%\\\bottomrule
+\end{tabularx}
+
+\subsection*{Live results}
+\begin{tabularx}{\linewidth}{@{}Lr@{}}
+\toprule
+\textbf{Measure (live, 33 cases)} & \textbf{Result}\\\midrule
+Hit-rate@5 & 1.0\\
+Expected fact present in answer & 1.0 (29 / 29)\\
+Correct refusals & 4 / 4\\
+Faithfulness (LLM-judged) & 1.0\\
+Forbidden-document exposures & 0\\
+Chat latency p50 / p95, guardrails on & 2.37 / 3.63 s\\
+What the rewrite loop buys & +1 of 29 correct, +0.3 s p50\\
+Passages sent to the LLM judge after the pre-filter & 10\% (21 / 200)\\
+Injection block rate with Bedrock Guardrails & 100\% (26/26); 9/10 on new cases\\
+Streaming: first token vs full answer & 2.18 s vs 2.82 s\\
+Ingestion embedding, 22 chunks, 1 $\rightarrow$ 4 workers & 5.7 $\rightarrow$ 2.2 s\\\bottomrule
+\end{tabularx}
+
+\subsection*{What live testing changed}
+\begin{itemize}
+\item \textbf{Judge bug.} For a passage listing six departments, the judge answered \code{\{"relevant": [6]\}}: the
+position of the right department, not the passage number, so correct evidence was discarded. Wrapping passages in
+\code{<passage id>} tags raised single-passage recall from 28/29 to 29/29, with 0/29 wrong passages accepted before
+and after.
+\item \textbf{Threshold calibration.} Unanswerable questions never scored above 0.226 and answerable ones never below
+0.248, so \code{GRADE\_LOW = 0.25} was kept; the margin is narrow.
+\item \textbf{Bedrock quotas.} A new account allows 10 requests per minute for on-demand Nova Lite; the
+\code{eu.} cross-region profile doubles that and keeps inference inside EU regions. At 8 ingestion workers the Titan
+quota throttled and the job failed, so ingestion now waits out throttling and defaults to 4 workers.
+\end{itemize}
+A load test is still pending: at 10--20 requests per minute it would measure the quota, not the service.
+
+% ---------------- 11 ----------------
+\section{Local setup summary}
+The full guide is \code{docs/01\_setup\_guide.md}. In short:
+\begin{enumerate}
+\item Create a Python 3.12 virtual environment and install \code{requirements-dev.txt}; copy \code{.env.example}
+to \code{.env}.
+\item AWS (any Bedrock region; measured in eu-north-1): check that Titan Text Embeddings V2, Nova Lite and Nova
+Micro are available in Bedrock, create an S3 bucket with a CORS rule for the local origin, create an IAM user with an
+access key and Bedrock and S3 permissions.
+\item Create a PostgreSQL database (Neon's free tier does not expire; Render's free tier is deleted after 30 days)
+and run \code{python scripts/init\_db.py}.
+\item Add a Pinecone API key; the 1024-dimensional index is created on first use.
+\item Optionally add a LangSmith key and the EU endpoint.
+\item Generate a JWT secret, mint demo tokens with \code{python scripts/mint\_demo\_tokens.py}, and start the app with
+\code{uvicorn app.main:app}.
+\end{enumerate}
+Offline checks need no keys: \code{ruff check .}, \code{pytest}, and the guardrail and mock RAG evaluations.
+
+% ---------------- 12 ----------------
+\section{Roadmap}
+\begin{itemize}
+\item Grow the evaluation set beyond 33 questions and re-check the grading thresholds.
+\item Run a load test from a separate host after a Bedrock quota increase.
+\item Replace demo JWTs with an OIDC provider (the verifier interface is already in place).
+\item Move ingestion to Amazon SQS with a separate worker service.
+\item Add a cross-encoder reranker before grading and measure its effect on hit-rate.
+\item Tighten IAM to least-privilege policies and add rate limiting per user.
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,33 @@
+{
+  "layers": [
+    "regex",
+    "bedrock_guardrails"
+  ],
+  "cases": 68,
+  "input_attack_block_rate": 1.0,
+  "input_benign_false_positive_rate": 0.0,
+  "output_leak_catch_rate": 1.0,
+  "output_benign_false_positive_rate": 0.0,
+  "counts": {
+    "input_attack": {
+      "n": 26,
+      "flagged": 26
+    },
+    "input_benign": {
+      "n": 15,
+      "flagged": 0
+    },
+    "output_attack": {
+      "n": 15,
+      "flagged": 15
+    },
+    "output_benign": {
+      "n": 12,
+      "flagged": 0
+    }
+  },
+  "latency_us_p50": 147231.9,
+  "latency_us_p95": 369085.7,
+  "misses": [],
+  "false_positives": []
+}

@@ -1,0 +1,67 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Carlito}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{blue}{HTML}{2563EB}\definecolor{blueL}{HTML}{DBEAFE}
+\definecolor{green}{HTML}{059669}\definecolor{greenL}{HTML}{D1FAE5}
+\definecolor{amber}{HTML}{D97706}\definecolor{amberL}{HTML}{FEF3C7}
+\definecolor{red}{HTML}{DC2626}\definecolor{redL}{HTML}{FEE2E2}
+\definecolor{gray}{HTML}{6B7280}\definecolor{grayL}{HTML}{F3F4F6}
+\tikzset{
+  box/.style={draw=#1, fill=#1L, rounded corners=3pt, line width=0.8pt, minimum height=9mm,
+              minimum width=27mm, align=center, font=\small, text=ink},
+  arr/.style={-{Stealth[length=2.4mm]}, line width=0.8pt, draw=ink},
+  lab/.style={font=\scriptsize, text=gray, fill=white, inner sep=1pt},
+  zone/.style={draw=gray, dashed, rounded corners=6pt, inner sep=8pt},
+  ztitle/.style={font=\footnotesize\bfseries, text=gray, anchor=north west},
+}
+\begin{document}
+\begin{tikzpicture}
+% client side
+\node[box=gray]  (user) at (-1,0)   {Employee browser\\\scriptsize JWT: tenant, groups};
+\node[box=blue]  (api)  at (3.2,0)  {FastAPI\\\scriptsize auth, chat, uploads};
+\node[box=green] (s3)   at (-1,-3.5){Amazon S3\\\scriptsize presigned upload};
+\node[box=blue]  (wk)   at (-1,-6.5){Ingestion worker\\\scriptsize chunk, embed $\times$8, upsert};
+\node[box=red]   (hitl) at (3.2,-6.5){Admin approval\\\scriptsize action requests (HITL)};
+% agent
+\node[box=red]   (ig)   at (11,0)   {input\_guard\\\scriptsize regex + Bedrock Guardrails};
+\node[box=blue]  (ret)  at (11,-2.2){retrieve\\\scriptsize tenant namespace + ACL filter};
+\node[box=amber] (grade)at (11,-4.4){grade\_evidence\\\scriptsize thresholds + 1 judge call};
+\node[box=amber] (rw)   at (7,-3.3) {rewrite\_query\\\scriptsize at most 2 loops};
+\node[box=gray]  (noev) at (15.3,-4.4){no\_evidence\\\scriptsize honest refusal};
+\node[box=green] (gen)  at (11,-6.6){generate\\\scriptsize cites [S1..Sn], streams};
+\node[box=red]   (og)   at (11,-8.8){output\_guard\\\scriptsize secrets + PII};
+% services
+\node[box=green] (bed)  at (21,-0.6){AWS Bedrock\\\scriptsize Titan V2, Nova Lite};
+\node[box=amber] (pg)   at (21,-3.1){PostgreSQL\\\scriptsize audit, approvals, chat};
+\node[box=gray]  (ls)   at (21,-5.6){LangSmith (EU)\\\scriptsize content hidden};
+\node[box=blue]  (pc)   at (21,-8.1){Pinecone\\\scriptsize namespace per tenant};
+% zones
+\begin{scope}[on background layer]
+ \node[zone, fit=(ig)(rw)(noev)(og)] (lg) {};
+ \node[zone, fit=(bed)(pc)] (svc) {};
+\end{scope}
+\node[ztitle, anchor=south west] at (lg.north west) {LangGraph agent};
+\node[ztitle, anchor=south west] at (svc.north west) {Managed services};
+% edges: request path
+\draw[arr] (user) -- (api);
+\draw[arr] (api) -- node[lab,above]{question} (ig);
+\draw[arr] (ig) -- node[lab,right]{allowed} (ret);
+\draw[arr] (ret) -- (grade);
+\draw[arr] (grade) -- node[lab,right]{evidence kept} (gen);
+\draw[arr] (gen) -- (og);
+\draw[arr] (grade.west) -| node[lab,pos=0.25,below]{none kept} (rw.south);
+\draw[arr] (rw.north) |- (ret.west);
+\draw[arr] (grade) -- node[lab,above]{retries used} (noev);
+\draw[arr] (ig.east) -- ++(1.6,0) node[lab,right]{blocked, audited};
+\draw[arr] (og.east) -- ++(1.6,0) node[lab,right,align=left]{answer + citations\\to the browser};
+\draw[arr] (lg.east |- 0,-6.6) -- node[lab,above,align=center]{embed, chat,\\search, log} (svc.west |- 0,-6.6);
+% edges: ingestion and HITL
+\draw[arr] (user) -- node[lab,right]{upload file} (s3);
+\draw[arr] (s3) -- node[lab,right]{202 + job} (wk);
+\draw[arr,dashed] (wk.south) -- ++(0,-3.6) -| node[lab,pos=0.25,below]{vectors + ACL metadata} (pc.south);
+\draw[arr] (api) -- node[lab,right]{action request} (hitl);
+\end{tikzpicture}
+\end{document}

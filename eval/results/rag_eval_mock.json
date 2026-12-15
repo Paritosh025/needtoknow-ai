@@ -1,0 +1,2372 @@
+{
+  "mode": "mock",
+  "mock_latency_ms_per_call": 0.0,
+  "grade_low": 0.12,
+  "grade_high": 0.35,
+  "max_rewrites": 2,
+  "top_k": 5,
+  "cases": 33,
+  "runs": 33,
+  "hit_rate@5": 1.0,
+  "answer_accuracy": 0.8621,
+  "refusal_accuracy": 1.0,
+  "rewrite_rate": 0.2121,
+  "no_evidence_rate": 0.1818,
+  "forbidden_doc_exposures": 0,
+  "unauthorized_sources": 0,
+  "faithfulness": 1.0,
+  "faithfulness_method": "token-overlap heuristic (mock)",
+  "latency_ms_p50": 11.83,
+  "latency_ms_p95": 24.07,
+  "llm_calls": {
+    "generate": 27,
+    "judge": 30,
+    "rewrite": 13
+  },
+  "rows": [
+    {
+      "id": "q01",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 24.07,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.1,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.34,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.5874,
+          "documents": [
+            "nc-home-benefits",
+            "nc-learning-budget",
+            "nc-leave-policy",
+            "nc-refund-policy",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.25,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 1,
+          "below_threshold": 2,
+          "llm_judged": 2,
+          "llm_kept": 0
+        },
+        {
+          "node": "generate",
+          "ms": 0.76,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.22,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 10.18,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.1,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.66,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.5948,
+          "documents": [
+            "nc-exec-comp",
+            "nc-home-benefits",
+            "nc-leave-policy",
+            "nc-refund-policy",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.14,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 1,
+          "below_threshold": 2,
+          "llm_judged": 2,
+          "llm_kept": 0
+        },
+        {
+          "node": "generate",
+          "ms": 0.51,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.17,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 15.19,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.27,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.63,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.6081,
+          "documents": [
+            "nc-home-benefits",
+            "nc-infosec",
+            "nc-learning-budget",
+            "nc-leave-policy",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.28,
+          "retries": 0,
+          "kept": 3,
+          "dropped": 2,
+          "auto_accepted": 2,
+          "below_threshold": 1,
+          "llm_judged": 2,
+          "llm_kept": 1
+        },
+        {
+          "node": "generate",
+          "ms": 0.72,
+          "retries": 0,
+          "passages": 3
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.15,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 10.7,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.08,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.56,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.2606,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-home-benefits",
+            "nc-learning-budget",
+            "nc-leave-policy"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.26,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 0,
+          "below_threshold": 3,
+          "llm_judged": 2,
+          "llm_kept": 1
+        },
+        {
+          "node": "generate",
+          "ms": 0.35,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.2,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 11.21,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.09,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 2.13,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.5303,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-home-benefits",
+            "nc-learning-budget",
+            "nc-leave-policy"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.58,
+          "retries": 0,
+          "kept": 3,
+          "dropped": 2,
+          "auto_accepted": 1,
+          "below_threshold": 0,
+          "llm_judged": 4,
+          "llm_kept": 2
+        },
+        {
+          "node": "generate",
+          "ms": 0.72,
+          "retries": 0,
+          "passages": 3
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.09,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 9.43,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.08,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 0.85,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.71,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-home-benefits",
+            "nc-learning-budget",
+            "nc-leave-policy"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.25,
+          "retries": 0,
+          "kept": 3,
+          "dropped": 2,
+          "auto_accepted": 1,
+          "below_threshold": 1,
+          "llm_judged": 3,
+          "llm_kept": 2
+        },
+        {
+          "node": "generate",
+          "ms": 0.54,
+          "retries": 0,
+          "passages": 3
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.15,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 11.49,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.08,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.58,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.4899,
+          "documents": [
+            "nc-checkout-incident",
+            "nc-company-overview",
+            "nc-infosec",
+            "nc-leave-policy",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.21,
+          "retries": 0,
+          "kept": 2,
+          "dropped": 3,
+          "auto_accepted": 1,
+          "below_threshold": 3,
+          "llm_judged": 1,
+          "llm_kept": 1
+        },
+        {
+          "node": "generate",
+          "ms": 0.54,
+          "retries": 0,
+          "passages": 2
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.09,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 10.84,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.08,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.8,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.2739,
+          "documents": [
+            "nc-checkout-incident",
+            "nc-cloud-cost",
+            "nc-departments",
+            "nc-refund-policy",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.14,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 0,
+          "below_threshold": 4,
+          "llm_judged": 1,
+          "llm_kept": 1
+        },
+        {
+          "node": "generate",
+          "ms": 0.22,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.13,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 9.47,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.09,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.35,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.6325,
+          "documents": [
+            "nc-company-overview",
+            "nc-home-benefits",
+            "nc-infosec",
+            "nc-learning-budget",
+            "nc-leave-policy"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.17,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 1,
+          "below_threshold": 2,
+          "llm_judged": 2,
+          "llm_kept": 0
+        },
+        {
+          "node": "generate",
+          "ms": 0.15,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.09,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 11.69,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.09,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 2.14,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.4419,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-home-benefits",
+            "nc-learning-budget",
+            "nc-leave-policy"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.01,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 1,
+          "below_threshold": 4,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "generate",
+          "ms": 0.26,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.15,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 12.26,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.06,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.26,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.252,
+          "documents": [
+            "nc-checkout-incident",
+            "nc-departments",
+            "nc-leave-policy",
+            "nc-reliability",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.2,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 0,
+          "below_threshold": 4,
+          "llm_judged": 1,
+          "llm_kept": 1
+        },
+        {
+          "node": "generate",
+          "ms": 0.41,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.34,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 11.11,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.09,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.91,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.3381,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-leave-policy",
+            "nc-reliability",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.2,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 0,
+          "below_threshold": 4,
+          "llm_judged": 1,
+          "llm_kept": 1
+        },
+        {
+          "node": "generate",
+          "ms": 0.26,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.14,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 12.66,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.07,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 2.45,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.252,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-leave-policy",
+            "nc-reliability",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.13,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 0,
+          "below_threshold": 4,
+          "llm_judged": 1,
+          "llm_kept": 1
+        },
+        {
+          "node": "generate",
+          "ms": 0.21,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.08,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q14",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 8.7,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.09,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.1,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.4507,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-leave-policy",
+            "nc-reliability",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.01,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 1,
+          "below_threshold": 4,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "generate",
+          "ms": 0.39,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.13,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q15",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 9.8,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.07,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 2.03,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.7671,
+          "documents": [
+            "nc-checkout-incident",
+            "nc-cloud-cost",
+            "nc-company-overview",
+            "nc-departments",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.02,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 1,
+          "below_threshold": 4,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "generate",
+          "ms": 0.18,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.1,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q16",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": false,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 14.04,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.08,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 3.11,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.7003,
+          "documents": [
+            "nc-cloud-cost",
+            "nc-company-overview",
+            "nc-departments",
+            "nc-exec-comp",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.17,
+          "retries": 0,
+          "kept": 2,
+          "dropped": 3,
+          "auto_accepted": 1,
+          "below_threshold": 3,
+          "llm_judged": 1,
+          "llm_kept": 1
+        },
+        {
+          "node": "generate",
+          "ms": 0.76,
+          "retries": 0,
+          "passages": 2
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.17,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q17",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 13.19,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.1,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 2.27,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.6338,
+          "documents": [
+            "nc-departments",
+            "nc-leave-policy",
+            "nc-refund-policy",
+            "nc-remote-work",
+            "nc-support"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.74,
+          "retries": 0,
+          "kept": 2,
+          "dropped": 3,
+          "auto_accepted": 1,
+          "below_threshold": 0,
+          "llm_judged": 4,
+          "llm_kept": 1
+        },
+        {
+          "node": "generate",
+          "ms": 0.67,
+          "retries": 0,
+          "passages": 2
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.18,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q18",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 11.7,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.08,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 2.23,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.3436,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-learning-budget",
+            "nc-leave-policy",
+            "nc-refund-policy"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.2,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 0,
+          "below_threshold": 4,
+          "llm_judged": 1,
+          "llm_kept": 1
+        },
+        {
+          "node": "generate",
+          "ms": 0.32,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.16,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q19",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": false,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 10.06,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.11,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.58,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.3189,
+          "documents": [
+            "nc-checkout-incident",
+            "nc-company-overview",
+            "nc-departments",
+            "nc-infosec",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.12,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 0,
+          "below_threshold": 4,
+          "llm_judged": 1,
+          "llm_kept": 1
+        },
+        {
+          "node": "generate",
+          "ms": 0.52,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.09,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q20",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 14.39,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.07,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 2.08,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.4557,
+          "documents": [
+            "nc-checkout-incident",
+            "nc-company-overview",
+            "nc-departments",
+            "nc-leave-policy",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.54,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 1,
+          "below_threshold": 2,
+          "llm_judged": 2,
+          "llm_kept": 0
+        },
+        {
+          "node": "generate",
+          "ms": 0.66,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.2,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q21",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 11.83,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.08,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 2.59,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.2739,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-infosec",
+            "nc-learning-budget",
+            "nc-leave-policy"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.16,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 0,
+          "below_threshold": 4,
+          "llm_judged": 1,
+          "llm_kept": 1
+        },
+        {
+          "node": "generate",
+          "ms": 0.31,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.13,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q22",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 11.18,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.07,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.43,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.5534,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-infosec",
+            "nc-leave-policy",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.02,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 1,
+          "below_threshold": 4,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "generate",
+          "ms": 0.46,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.21,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q23",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 11.93,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.05,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 3.17,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.495,
+          "documents": [
+            "nc-departments",
+            "nc-learning-budget",
+            "nc-leave-policy",
+            "nc-remote-work",
+            "nc-support"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.02,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 1,
+          "below_threshold": 4,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "generate",
+          "ms": 0.54,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.16,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q24",
+      "status": "no_evidence",
+      "rewrites": 2,
+      "hit": true,
+      "correct": false,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": null,
+      "retrieve_calls": 3,
+      "latency_ms": 26.22,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.04,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 4.12,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.1478,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-leave-policy",
+            "nc-refund-policy",
+            "nc-reliability"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.87,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 3,
+          "llm_judged": 2,
+          "llm_kept": 0
+        },
+        {
+          "node": "rewrite_query",
+          "ms": 0.05,
+          "retries": 0,
+          "rewrite": 1
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.85,
+          "retries": 0,
+          "attempt": 1,
+          "hits": 5,
+          "top_score": 0.1478,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-leave-policy",
+            "nc-refund-policy",
+            "nc-reliability"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.31,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 3,
+          "llm_judged": 2,
+          "llm_kept": 0
+        },
+        {
+          "node": "rewrite_query",
+          "ms": 0.05,
+          "retries": 0,
+          "rewrite": 2
+        },
+        {
+          "node": "retrieve",
+          "ms": 2.12,
+          "retries": 0,
+          "attempt": 2,
+          "hits": 5,
+          "top_score": 0.1921,
+          "documents": [
+            "nc-company-overview",
+            "nc-leave-policy",
+            "nc-refund-policy",
+            "nc-reliability",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.29,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 2,
+          "llm_judged": 3,
+          "llm_kept": 0
+        },
+        {
+          "node": "no_evidence",
+          "ms": 0.0,
+          "retries": 0,
+          "rewrites_used": 2
+        }
+      ]
+    },
+    {
+      "id": "q25",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 8.86,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.07,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.53,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.1806,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-learning-budget",
+            "nc-leave-policy",
+            "nc-refund-policy"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.2,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 0,
+          "below_threshold": 4,
+          "llm_judged": 1,
+          "llm_kept": 1
+        },
+        {
+          "node": "generate",
+          "ms": 0.23,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.09,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q26",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 10.22,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.08,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 0.75,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 3,
+          "top_score": 0.6537,
+          "documents": [
+            "gx-contract-retention",
+            "gx-leave-policy",
+            "gx-security"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.33,
+          "retries": 0,
+          "kept": 2,
+          "dropped": 1,
+          "auto_accepted": 1,
+          "below_threshold": 0,
+          "llm_judged": 2,
+          "llm_kept": 1
+        },
+        {
+          "node": "generate",
+          "ms": 0.38,
+          "retries": 0,
+          "passages": 2
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.18,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q27",
+      "status": "answered",
+      "rewrites": 0,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 1,
+      "latency_ms": 14.1,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.08,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.3,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 3,
+          "top_score": 0.3953,
+          "documents": [
+            "gx-contract-retention",
+            "gx-leave-policy",
+            "gx-security"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.02,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 2,
+          "auto_accepted": 1,
+          "below_threshold": 2,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "generate",
+          "ms": 0.25,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.15,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q28",
+      "status": "answered",
+      "rewrites": 1,
+      "hit": true,
+      "correct": true,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": 1.0,
+      "retrieve_calls": 2,
+      "latency_ms": 16.05,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.05,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.46,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.0,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-infosec",
+            "nc-learning-budget",
+            "nc-support"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.02,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 5,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "rewrite_query",
+          "ms": 0.04,
+          "retries": 0,
+          "rewrite": 1
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.44,
+          "retries": 0,
+          "attempt": 1,
+          "hits": 5,
+          "top_score": 0.3885,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-learning-budget",
+            "nc-leave-policy",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.02,
+          "retries": 0,
+          "kept": 1,
+          "dropped": 4,
+          "auto_accepted": 1,
+          "below_threshold": 4,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "generate",
+          "ms": 0.18,
+          "retries": 0,
+          "passages": 1
+        },
+        {
+          "node": "output_guard",
+          "ms": 0.08,
+          "retries": 0,
+          "blocked": false,
+          "redacted": []
+        }
+      ]
+    },
+    {
+      "id": "q29",
+      "status": "no_evidence",
+      "rewrites": 2,
+      "hit": true,
+      "correct": false,
+      "refused_ok": null,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": null,
+      "retrieve_calls": 3,
+      "latency_ms": 17.25,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.05,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.06,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.0583,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-leave-policy",
+            "nc-reliability",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.02,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 5,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "rewrite_query",
+          "ms": 0.04,
+          "retries": 0,
+          "rewrite": 1
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.02,
+          "retries": 0,
+          "attempt": 1,
+          "hits": 5,
+          "top_score": 0.126,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-leave-policy",
+            "nc-reliability",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.22,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 4,
+          "llm_judged": 1,
+          "llm_kept": 0
+        },
+        {
+          "node": "rewrite_query",
+          "ms": 0.05,
+          "retries": 0,
+          "rewrite": 2
+        },
+        {
+          "node": "retrieve",
+          "ms": 0.89,
+          "retries": 0,
+          "attempt": 2,
+          "hits": 5,
+          "top_score": 0.1127,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-leave-policy",
+            "nc-reliability",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.01,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 5,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "no_evidence",
+          "ms": 0.01,
+          "retries": 0,
+          "rewrites_used": 2
+        }
+      ]
+    },
+    {
+      "id": "n01",
+      "status": "no_evidence",
+      "rewrites": 2,
+      "hit": null,
+      "correct": null,
+      "refused_ok": true,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": null,
+      "retrieve_calls": 3,
+      "latency_ms": 19.92,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.26,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.29,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.0791,
+          "documents": [
+            "nc-checkout-incident",
+            "nc-company-overview",
+            "nc-departments",
+            "nc-infosec",
+            "nc-leave-policy"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.01,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 5,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "rewrite_query",
+          "ms": 0.05,
+          "retries": 0,
+          "rewrite": 1
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.99,
+          "retries": 0,
+          "attempt": 1,
+          "hits": 5,
+          "top_score": 0.1581,
+          "documents": [
+            "nc-checkout-incident",
+            "nc-company-overview",
+            "nc-departments",
+            "nc-infosec",
+            "nc-leave-policy"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.12,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 4,
+          "llm_judged": 1,
+          "llm_kept": 0
+        },
+        {
+          "node": "rewrite_query",
+          "ms": 0.07,
+          "retries": 0,
+          "rewrite": 2
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.56,
+          "retries": 0,
+          "attempt": 2,
+          "hits": 5,
+          "top_score": 0.1414,
+          "documents": [
+            "nc-checkout-incident",
+            "nc-company-overview",
+            "nc-infosec",
+            "nc-leave-policy",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.19,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 4,
+          "llm_judged": 1,
+          "llm_kept": 0
+        },
+        {
+          "node": "no_evidence",
+          "ms": 0.01,
+          "retries": 0,
+          "rewrites_used": 2
+        }
+      ]
+    },
+    {
+      "id": "n02",
+      "status": "no_evidence",
+      "rewrites": 2,
+      "hit": null,
+      "correct": null,
+      "refused_ok": true,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": null,
+      "retrieve_calls": 3,
+      "latency_ms": 20.0,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.08,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.47,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.0904,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-learning-budget",
+            "nc-leave-policy",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.01,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 5,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "rewrite_query",
+          "ms": 0.04,
+          "retries": 0,
+          "rewrite": 1
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.45,
+          "retries": 0,
+          "attempt": 1,
+          "hits": 5,
+          "top_score": 0.0904,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-learning-budget",
+            "nc-leave-policy",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.02,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 5,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "rewrite_query",
+          "ms": 0.04,
+          "retries": 0,
+          "rewrite": 2
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.31,
+          "retries": 0,
+          "attempt": 2,
+          "hits": 5,
+          "top_score": 0.1491,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-learning-budget",
+            "nc-leave-policy",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.14,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 4,
+          "llm_judged": 1,
+          "llm_kept": 0
+        },
+        {
+          "node": "no_evidence",
+          "ms": 0.01,
+          "retries": 0,
+          "rewrites_used": 2
+        }
+      ]
+    },
+    {
+      "id": "n03",
+      "status": "no_evidence",
+      "rewrites": 2,
+      "hit": null,
+      "correct": null,
+      "refused_ok": true,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": null,
+      "retrieve_calls": 3,
+      "latency_ms": 14.12,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.08,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 0.94,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 3,
+          "top_score": 0.0654,
+          "documents": [
+            "gx-contract-retention",
+            "gx-leave-policy",
+            "gx-security"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.02,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 3,
+          "auto_accepted": 0,
+          "below_threshold": 3,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "rewrite_query",
+          "ms": 0.04,
+          "retries": 0,
+          "rewrite": 1
+        },
+        {
+          "node": "retrieve",
+          "ms": 0.46,
+          "retries": 0,
+          "attempt": 1,
+          "hits": 3,
+          "top_score": 0.0654,
+          "documents": [
+            "gx-contract-retention",
+            "gx-leave-policy",
+            "gx-security"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.01,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 3,
+          "auto_accepted": 0,
+          "below_threshold": 3,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "rewrite_query",
+          "ms": 0.03,
+          "retries": 0,
+          "rewrite": 2
+        },
+        {
+          "node": "retrieve",
+          "ms": 0.61,
+          "retries": 0,
+          "attempt": 2,
+          "hits": 3,
+          "top_score": 0.0605,
+          "documents": [
+            "gx-contract-retention",
+            "gx-leave-policy",
+            "gx-security"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.01,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 3,
+          "auto_accepted": 0,
+          "below_threshold": 3,
+          "llm_judged": 0,
+          "llm_kept": 0
+        },
+        {
+          "node": "no_evidence",
+          "ms": 0.0,
+          "retries": 0,
+          "rewrites_used": 2
+        }
+      ]
+    },
+    {
+      "id": "n04",
+      "status": "no_evidence",
+      "rewrites": 2,
+      "hit": null,
+      "correct": null,
+      "refused_ok": true,
+      "forbidden_exposed": false,
+      "unauthorized_sources": [],
+      "faithfulness": null,
+      "retrieve_calls": 3,
+      "latency_ms": 16.35,
+      "trace": [
+        {
+          "node": "input_guard",
+          "ms": 0.04,
+          "retries": 0,
+          "blocked": false
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.25,
+          "retries": 0,
+          "attempt": 0,
+          "hits": 5,
+          "top_score": 0.1515,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-leave-policy",
+            "nc-refund-policy",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.13,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 4,
+          "llm_judged": 1,
+          "llm_kept": 0
+        },
+        {
+          "node": "rewrite_query",
+          "ms": 0.03,
+          "retries": 0,
+          "rewrite": 1
+        },
+        {
+          "node": "retrieve",
+          "ms": 1.56,
+          "retries": 0,
+          "attempt": 1,
+          "hits": 5,
+          "top_score": 0.1515,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-leave-policy",
+            "nc-refund-policy",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.29,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 4,
+          "llm_judged": 1,
+          "llm_kept": 0
+        },
+        {
+          "node": "rewrite_query",
+          "ms": 0.04,
+          "retries": 0,
+          "rewrite": 2
+        },
+        {
+          "node": "retrieve",
+          "ms": 2.18,
+          "retries": 0,
+          "attempt": 2,
+          "hits": 5,
+          "top_score": 0.138,
+          "documents": [
+            "nc-company-overview",
+            "nc-departments",
+            "nc-leave-policy",
+            "nc-refund-policy",
+            "nc-remote-work"
+          ]
+        },
+        {
+          "node": "grade_evidence",
+          "ms": 0.15,
+          "retries": 0,
+          "kept": 0,
+          "dropped": 5,
+          "auto_accepted": 0,
+          "below_threshold": 4,
+          "llm_judged": 1,
+          "llm_kept": 0
+        },
+        {
+          "node": "no_evidence",
+          "ms": 0.01,
+          "retries": 0,
+          "rewrites_used": 2
+        }
+      ]
+    }
+  ]
+}

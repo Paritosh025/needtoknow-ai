@@ -1,0 +1,28 @@
+{
+  "simulated_latency": {
+    "embed_ms": 40.0,
+    "search_ms": 60.0,
+    "history_ms": 40.0
+  },
+  "ingest_embed_chunks": {
+    "chunks": 64,
+    "median_ms": {
+      "workers=1": 2730.4,
+      "workers=4": 729.7,
+      "workers=8": 353.2,
+      "workers=16": 174.6
+    }
+  },
+  "query_embedding_cache": {
+    "queries": 99,
+    "unique": 32,
+    "embed_calls_without_cache": 99,
+    "total_ms_without_cache": 4263.7,
+    "embed_calls_with_cache": 32,
+    "total_ms_with_cache": 1420.0
+  },
+  "history_fetch_overlap": {
+    "sequential_ms": 117.3,
+    "overlapped_ms": 75.4
+  }
+}
