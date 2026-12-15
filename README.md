@@ -2,9 +2,12 @@
 
 **A permission-aware enterprise knowledge assistant on AWS Bedrock, Pinecone and LangGraph.**
 
-> **Live deployment:** running on AWS EC2 (eu-north-1), deployed automatically by GitHub Actions on every push to
-> `main`. The server is IP-restricted and started on demand to stay within budget, so there is no public URL;
-> a live walkthrough is available on request.
+<p align="center">
+  <a href="http://13.53.245.236:8000"><img src="https://img.shields.io/badge/%E2%96%B6%20Live%20demo-Open%20app-FF9900?style=for-the-badge&logo=amazonwebservices&logoColor=white" alt="Open the live demo"></a>
+</p>
+
+> Deployed on **AWS EC2** by GitHub Actions on every push to `main`. The server is IP-restricted and started
+> on demand, so the demo may be offline; a live walkthrough is available on request.
 
 Employees ask questions about internal documents (HR, legal, engineering, finance). Every answer is generated
 only from documents that employee is entitled to see (tenant + group ACLs). Input and output pass through guardrails,
