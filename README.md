@@ -1,4 +1,4 @@
-# NeedToKnow — Permission-Aware Enterprise Knowledge Assistant
+# NeedToKnow: Secure Enterprise RAG Assistant
 
 **A permission-aware enterprise knowledge assistant on AWS Bedrock, Pinecone and LangGraph.**
 
