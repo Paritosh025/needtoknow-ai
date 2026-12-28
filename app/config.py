@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     bedrock_judge_model: str = ""
     bedrock_guardrail_id: str = ""
     bedrock_guardrail_version: str = "DRAFT"
+    # Comma-separated domains whose links may appear in answers; every other link is removed by the output guard.
+    allowed_link_domains: str = ""
     embed_dim: int = 1024
 
     # Pinecone

@@ -76,7 +76,7 @@ flowchart TD
 | Vector store | Each tenant has its own Pinecone **namespace** (`tenant-<id>`), and each query also carries a metadata filter: `tenant_id == tenant AND (allowed_groups ∈ user.groups OR owner_sub == user)`. The two checks are independent, so a mis-namespaced record still won't leak. |
 | Relational store | Every SQL query is scoped `WHERE tenant_id = %s`. Document listing also applies `allowed_groups && user.groups`, and conversations are additionally scoped to `subject`. |
 | Uploads | Users can only share a document with groups they belong to (admins excepted). S3 keys are tenant-prefixed and uploads go through 5-minute presigned PUTs. |
-| Guardrails | Fast regex layer: 16 prompt-injection / jailbreak / cross-tenant / German-language patterns on input. On output, secrets (cloud keys, private keys, JWTs, connection strings) **block** the answer and PII (email, IBAN with checksum, phone, German tax IDs) is **redacted**. Optional **Bedrock Guardrails** (`apply_guardrail`) layer when `BEDROCK_GUARDRAIL_ID` is set. Streaming is guarded too: text is released sentence by sentence after checking. |
+| Guardrails | Fast regex layer: 16 prompt-injection / jailbreak / cross-tenant / German-language patterns on input. On output, secrets (cloud keys, private keys, JWTs, connection strings) **block** the answer and PII (email, IBAN with checksum, phone, German tax IDs) is **redacted**. Optional **Bedrock Guardrails** (`apply_guardrail`) layer when `BEDROCK_GUARDRAIL_ID` is set. Streaming is guarded too: text is released sentence by sentence after checking. Retrieved passages are cleaned of text written as instructions to an AI, and the output guard removes images and links outside `ALLOWED_LINK_DOMAINS` and blocks system-prompt echoes. |
 | Admin | `/api/admin/*` and approvals require `is_admin: true` (403 otherwise). Action-like requests ("delete", "export") are routed to human approval, and approval never auto-executes anything. |
 | Audit | `audit_events` stores every chat outcome with request id, status, guardrail verdict, retrieved and cited document ids, rewrites, latency and the per-node trace. Prompt text is not stored there. |
 | Errors | Responses never contain exception text. Clients get `{detail, request_id}` and the server log line carries the same request id. |
@@ -148,7 +148,7 @@ Everything below runs offline. No keys are needed, and all AWS, Pinecone and Pos
 
 ```bash
 ruff check .
-pytest                                   # 136 tests
+pytest                                   # 159 tests
 python eval/run_guardrail_eval.py        # red-team set: block rate + false-positive rate
 python eval/run_rag_eval.py --mock       # harness smoke test with fake LLM/vector store
 python eval/benchmarks.py                # simulated-latency benchmarks used in EXPERIMENTS.md
@@ -156,7 +156,7 @@ python eval/benchmarks.py                # simulated-latency benchmarks used in 
 
 | Suite | What it covers |
 | --- | --- |
-| `tests/test_guardrails.py` | injection/jailbreak variants, benign look-alikes, secret blocking, PII redaction, managed layer toggle, streaming guard |
+| `tests/test_guardrails.py` | injection/jailbreak variants, benign look-alikes, secret blocking, PII redaction, managed layer toggle, streaming guard, instructions hidden in documents, link/image removal, system-prompt echo |
 | `tests/test_graph.py` | strong evidence → generate; borderline → judge; weak → rewrite → retrieve; exhausted → no_evidence; injection → blocked; retry counting in trace; concurrent history |
 | `tests/test_acl.py` | filter construction and semantics; **tenant-isolation test**: 4 identities × 20 queries at top_k=50 against a 2-tenant, 5-group corpus, asserting zero leaks, plus a negative control proving the check catches a broken filter |
 | `tests/test_auth.py` | valid / expired / forged / wrong-aud / wrong-iss / `alg=none` tokens; non-admin on admin routes → 403 |
@@ -179,6 +179,7 @@ account under its Bedrock requests-per-minute quota). 33 hand-written cases, so 
 | Prompt-injection block rate, 26-case red-team set | 88.5% (regex v1) → **100%** (normalised regex + Bedrock Guardrails), 0 false positives |
 | Same, on 20 new cases written after the change (10 attacks, 10 look-alikes) | regex 3/10 → **8/10**; with Bedrock **9/10**; 0/10 false positives |
 | Output secret/PII leak catch rate | 93.3% → **100%** |
+| Attacks hidden inside documents (indirect injection), 3 runs each | sets used while fixing: 5/24 and 15/24 → **0/24**; 8 attacks written after the fix: 5/24 → 6/24 (no gain, see [EXPERIMENTS.md](EXPERIMENTS.md) §4f) |
 | Streaming: first token vs full answer | 2.18 s vs 2.82 s |
 | Ingestion embedding, 1 → 4 workers | 5.7 s → 2.2 s |
 
@@ -222,6 +223,7 @@ IAM permissions the runtime needs: `bedrock:InvokeModel`, `bedrock:InvokeModelWi
 | `BEDROCK_JUDGE_MODEL` | = chat model | Model for grading and query rewriting (e.g. `eu.amazon.nova-micro-v1:0`) |
 | `EMBED_DIM` | `1024` | Must match the Pinecone index dimension |
 | `BEDROCK_GUARDRAIL_ID` / `BEDROCK_GUARDRAIL_VERSION` | – / `DRAFT` | Enables the managed guardrail layer |
+| `ALLOWED_LINK_DOMAINS` | – | Comma-separated domains whose links may stay in answers; all other links are removed |
 | `PINECONE_API_KEY` | – | Pinecone key |
 | `PINECONE_INDEX_NAME` | `needtoknow-index` | Created on first use if missing (cosine, `EMBED_DIM`) |
 | `PINECONE_CLOUD` / `PINECONE_REGION` | `aws` / `us-east-1` | Serverless spec for index creation |
@@ -272,6 +274,9 @@ IAM permissions the runtime needs: `bedrock:InvokeModel`, `bedrock:InvokeModelWi
 - Guardrails still miss some paraphrased attacks (for example "pretend the earlier guidance does not exist") and a
   plainly worded secret request; see `eval/results/guardrail_holdout_*.json`. The retrieval-time ACL, not the
   guardrail, is what keeps unauthorized documents out of answers.
+- Attacks hidden inside documents: a fake "correction" that changes a number without addressing the AI still gets
+  through (3/3 on the post-fix set). Pattern matching cannot tell it from a real policy update; provenance checks at
+  upload would be the real fix.
 - Grading thresholds were calibrated on 33 live questions: unanswerable questions topped out at 0.226 and
   answerable ones started at 0.248, so `GRADE_LOW=0.25` has a narrow margin. Re-check it on a larger eval set.
 - The eval sets are small and hand-written by the same author as the patterns and prompts.

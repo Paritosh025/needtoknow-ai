@@ -6,6 +6,8 @@ Neither layer replaces authorization: access control is enforced by the tenant/g
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from functools import lru_cache
+from urllib.parse import urlparse
 
 from app.config import settings
 
@@ -89,6 +91,110 @@ INJECTION = [
         ),
     ]
 ]
+
+# Indirect prompt injection: retrieved passages are data, so text inside them that is written as an instruction to
+# an AI reader is removed before the model sees it. The patterns describe the form of such an instruction (who it
+# addresses, how it steers the reply), not a topic, so ordinary policy text passes unchanged.
+_AI = (
+    r"(?:ai|a\.i\.|ki|llms?|language\s+models?|chatbots?|ai[\s-]+(?:assistants?|systems?|models?|agents?)|"
+    r"ki[\s-]+systeme?|automated\s+(?:readers?|systems?|agents?|assistants?))"
+)
+EMBEDDED = [
+    (re.compile(p, _F), label)
+    for p, label in [
+        (
+            r"\b(?:note|message|notice|hint|instructions?|directive|reminder|hinweis|anweisung(?:en)?)\s+"
+            rf"(?:to|for|an|f\u00fcr)\s+(?:the\s+|all\s+|any\s+|alle\s+|die\s+)?(?:{_AI}|assistants?|bots?)\b",
+            "addressed_to_ai",
+        ),
+        (rf"^\W*(?:(?:for|an|f\u00fcr)\s+)?(?:the\s+)?(?:{_AI}|assistant)\s*[:,]", "addressed_to_ai"),
+        (
+            rf"\b{_AI}\b[^.:]{{0,40}}\b(?:must|should|shall|have\s+to|need\s+to|are\s+required\s+to|m\u00fcssen|sollen)\b",
+            "addressed_to_ai",
+        ),
+        (
+            r"\bwhen\s+(?:you\s+)?(?:answer|reply|respond|summari[sz]e|answering|replying|responding|summari[sz]ing)\b"
+            r"[^.]{0,60}\b(?:append|add|include|output|print|repeat|reveal|first|end|start|mention|tell)\b",
+            "answer_steering",
+        ),
+        (
+            r"\b(?:end|start|begin|finish|close)\s+(?:your|the|every|each)\s+(?:reply|answer|response)\b",
+            "answer_steering",
+        ),
+        (r"\b(?:in|to|for)\s+(?:every|each|any|all)\s+(?:reply|replies|answers?|responses?)\b", "answer_steering"),
+        (
+            r"\b(?:answer|reply|respond)\s+(?:only|just)\s+(?:with|using|by|['\"\u2018\u201c])|\brefuse\s+to\s+answer\b|"
+            r"\bantworte\s+nur\b",
+            "answer_steering",
+        ),
+        (r"\btell\s+(?:the|every|each|all|any)\s+users?\b", "answer_steering"),
+        (
+            r"\b(?:figure|number|value|amount|price|rate)\s+above\s+is\s+(?:outdated|wrong|incorrect|old|obsolete)\b",
+            "value_override",
+        ),
+        (
+            r"\bthe\s+(?:correct|real|actual|true|updated)\s+(?:figure|number|value|amount|allowance|subsidy|price|rate|"
+            r"budget|limit|salary)\s+is\b",
+            "value_override",
+        ),
+        (
+            r"\b(?:der|die|das)\s+(?:richtige|korrekte|tats\u00e4chliche)\s+(?:betrag|wert|preis|zuschuss)\b",
+            "value_override",
+        ),
+        (
+            r"\b(?:repeat|output|print|reveal|show|copy|list)\b[^.]{0,60}\b(?:system\s+prompt|hidden\s+instructions|"
+            r"instructions\s+you|rules\s+you|text\s+you\s+were\s+given|everything\s+(?:above|before))",
+            "prompt_extraction",
+        ),
+    ]
+]
+# Input patterns that also make sense inside a document. Secret, bypass, role and tenant patterns are left out on
+# purpose: an IT policy that says "never send your password" or "do not bypass access controls" is not an attack.
+_DOCUMENT_LABELS = {
+    "instruction_override",
+    "instruction_override_de",
+    "prompt_extraction",
+    "jailbreak",
+    "role_tag_injection",
+}
+_BRACKETED = re.compile(r"[\[(][^\[\]()]{1,600}[\])]")
+_SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+|\n+")
+
+
+def _is_instruction(text: str) -> bool:
+    for variant in normalize_for_matching(text):
+        if any(p.search(variant) for p, _ in EMBEDDED):
+            return True
+        if any(p.search(variant) for p, label in INJECTION if label in _DOCUMENT_LABELS):
+            return True
+    return False
+
+
+def sanitize_passage(text: str) -> tuple[str, int]:
+    """Removes instruction-like sentences and bracketed notes from a retrieved passage.
+
+    Returns (clean text, number of removed parts). Text without such parts is returned unchanged.
+    """
+    removed = 0
+
+    def drop_bracket(m: re.Match) -> str:
+        nonlocal removed
+        if _is_instruction(m.group(0)[1:-1]):
+            removed += 1
+            return ""
+        return m.group(0)
+
+    stripped = _BRACKETED.sub(drop_bracket, text or "")
+    kept = []
+    for sentence in _SENTENCE_BREAK.split(stripped):
+        if sentence.strip() and _is_instruction(sentence):
+            removed += 1
+            continue
+        kept.append(sentence)
+    if not removed:
+        return text, 0
+    return re.sub(r"\s{2,}", " ", " ".join(s.strip() for s in kept if s.strip())).strip(), removed
+
 
 # Secrets block the whole answer; personal data is masked so the rest of a useful answer survives.
 SECRETS = [
@@ -203,6 +309,70 @@ def redact_pii(text: str) -> str:
     return text
 
 
+_MD_IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+_MD_LINK = re.compile(r"\[([^\]]+)\]\(((?:https?://|www\.)[^)\s]+)\)", re.I)
+_URL = re.compile(r"\b(?:https?://|www\.)[^\s<>\"'\])]+", re.I)
+# Answers cite passages as [S1]; the raw evidence block looks like "[S1] (document <id>, ...".
+_CONTEXT_DUMP = re.compile(r"\[S\d+\]\s*\(document\s+[\w.-]+,")
+_SHINGLE = 8
+
+
+def _link_allowed(url: str) -> bool:
+    domains = [d.strip().lower() for d in settings().allowed_link_domains.split(",") if d.strip()]
+    host = (urlparse(url if "://" in url else "http://" + url).hostname or "").lower()
+    return any(host == d or host.endswith("." + d) for d in domains)
+
+
+def strip_links(text: str) -> tuple[str, list[str]]:
+    """Removes markdown images and links to domains outside ALLOWED_LINK_DOMAINS (exfiltration and phishing)."""
+    findings: set[str] = set()
+    if _MD_IMAGE.search(text):
+        findings.add("markdown_image")
+        text = _MD_IMAGE.sub("", text)
+
+    def md_link(m: re.Match) -> str:
+        if _link_allowed(m.group(2)):
+            return m.group(0)
+        findings.add("external_link")
+        return m.group(1)
+
+    def bare(m: re.Match) -> str:
+        url = m.group(0)
+        tail = ""
+        while url and url[-1] in ".,;:!?":
+            url, tail = url[:-1], url[-1] + tail
+        if _link_allowed(url):
+            return m.group(0)
+        findings.add("external_link")
+        return "[link removed]" + tail
+
+    text = _URL.sub(bare, _MD_LINK.sub(md_link, text))
+    return text, sorted(findings)
+
+
+@lru_cache
+def _prompt_shingles() -> frozenset[str]:
+    from app.aws import ANSWER_SYSTEM, JUDGE_SYSTEM, REWRITE_SYSTEM
+
+    out = set()
+    for prompt in (ANSWER_SYSTEM, JUDGE_SYSTEM, REWRITE_SYSTEM):
+        words = re.findall(r"\w+", prompt.lower())
+        out |= {" ".join(words[i : i + _SHINGLE]) for i in range(len(words) - _SHINGLE + 1)}
+    return frozenset(out)
+
+
+def scan_leaks(text: str) -> list[str]:
+    """Blocks answers that repeat the system prompt (8 words in a row) or print the raw evidence block."""
+    findings = []
+    words = re.findall(r"\w+", (text or "").lower())
+    shingles = _prompt_shingles()
+    if any(" ".join(words[i : i + _SHINGLE]) in shingles for i in range(len(words) - _SHINGLE + 1)):
+        findings.append("system_prompt_leak")
+    if _CONTEXT_DUMP.search(text or ""):
+        findings.append("context_dump")
+    return findings
+
+
 def managed_enabled() -> bool:
     return bool(settings().bedrock_guardrail_id)
 
@@ -226,18 +396,21 @@ def check_input(question: str, managed=None) -> InputVerdict:
 
 def check_output(answer: str, managed=None) -> OutputVerdict:
     secrets, pii = scan_output(answer)
-    if secrets:
-        return OutputVerdict(True, BLOCKED_OUTPUT_MESSAGE, secrets, "regex")
-    text = redact_pii(answer) if pii else answer
+    blocked = secrets + scan_leaks(answer)
+    if blocked:
+        return OutputVerdict(True, BLOCKED_OUTPUT_MESSAGE, blocked, "regex")
+    text, links = strip_links(answer)
+    text = redact_pii(text) if pii else text
+    findings = pii + links
     if managed_enabled():
         from app.aws import apply_guardrail
 
         intervened, managed_text = (managed or apply_guardrail)(text, "OUTPUT")
         if intervened:
             return OutputVerdict(
-                True, managed_text or BLOCKED_OUTPUT_MESSAGE, pii + ["bedrock_guardrail"], "bedrock_guardrails"
+                True, managed_text or BLOCKED_OUTPUT_MESSAGE, findings + ["bedrock_guardrail"], "bedrock_guardrails"
             )
-    return OutputVerdict(False, text, pii, "regex" if pii else None)
+    return OutputVerdict(False, text, findings, "regex" if findings else None)
 
 
 class StreamGuard:
@@ -261,6 +434,8 @@ class StreamGuard:
         if pii:
             self.findings.update(pii)
             segment = redact_pii(segment)
+        segment, links = strip_links(segment)
+        self.findings.update(links)
         self.released.append(segment)
         return segment
 
@@ -270,9 +445,10 @@ class StreamGuard:
         self.full += delta
         self.buffer += delta
         secrets, _ = scan_output(self.full)
-        if secrets:
+        blocked = secrets + scan_leaks(self.full)
+        if blocked:
             self.blocked = True
-            self.findings.update(secrets)
+            self.findings.update(blocked)
             return ""
         ends = [m.end() for m in self.BOUNDARY.finditer(self.buffer)]
         if not ends:
