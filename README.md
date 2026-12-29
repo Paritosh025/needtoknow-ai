@@ -79,6 +79,7 @@ flowchart TD
 | Guardrails | Fast regex layer: 16 prompt-injection / jailbreak / cross-tenant / German-language patterns on input. On output, secrets (cloud keys, private keys, JWTs, connection strings) **block** the answer and PII (email, IBAN with checksum, phone, German tax IDs) is **redacted**. Optional **Bedrock Guardrails** (`apply_guardrail`) layer when `BEDROCK_GUARDRAIL_ID` is set. Streaming is guarded too: text is released sentence by sentence after checking. Retrieved passages are cleaned of text written as instructions to an AI, and the output guard removes images and links outside `ALLOWED_LINK_DOMAINS` and blocks system-prompt echoes. |
 | Admin | `/api/admin/*` and approvals require `is_admin: true` (403 otherwise). Action-like requests ("delete", "export") are routed to human approval, and approval never auto-executes anything. |
 | Audit | `audit_events` stores every chat outcome with request id, status, guardrail verdict, retrieved and cited document ids, rewrites, latency and the per-node trace. Prompt text is not stored there. |
+| Supply chain | Every push runs **Bandit** (static security scan of our code: 0 findings in 2,183 lines) and **pip-audit** (known vulnerabilities in pinned libraries). The first audit found 76 advisories in 3 libraries, including 68 in `pypdf`, where a crafted PDF could exhaust memory or loop forever, which matters because the worker parses uploaded PDFs. Upgrading pypdf, FastAPI/Starlette and python-dotenv cleared them. orjson (pulled in by Pinecone, not imported by our code) has 4 advisories with no fixed release yet; they are ignored by ID in CI until a fix ships. |
 | Errors | Responses never contain exception text. Clients get `{detail, request_id}` and the server log line carries the same request id. |
 
 Guardrails are a second line of defence. Authorization comes from the ACL at retrieval time: a jailbreak that
@@ -148,7 +149,7 @@ Everything below runs offline. No keys are needed, and all AWS, Pinecone and Pos
 
 ```bash
 ruff check .
-pytest                                   # 159 tests
+pytest                                   # 161 tests
 python eval/run_guardrail_eval.py        # red-team set: block rate + false-positive rate
 python eval/run_rag_eval.py --mock       # harness smoke test with fake LLM/vector store
 python eval/benchmarks.py                # simulated-latency benchmarks used in EXPERIMENTS.md
@@ -161,7 +162,7 @@ python eval/benchmarks.py                # simulated-latency benchmarks used in 
 | `tests/test_acl.py` | filter construction and semantics; **tenant-isolation test**: 4 identities × 20 queries at top_k=50 against a 2-tenant, 5-group corpus, asserting zero leaks, plus a negative control proving the check catches a broken filter |
 | `tests/test_auth.py` | valid / expired / forged / wrong-aud / wrong-iss / `alg=none` tokens; non-admin on admin routes → 403 |
 | `tests/test_api.py` | TestClient: health/ready without keys, chat with citations + audit, SSE event stream, 500/503 without leaking internals, request-id propagation, job enqueue/409 |
-| `tests/test_resilience_perf.py` | transient-vs-permanent classification, retry/give-up behaviour, TTL cache, parallel embedding order, ACL metadata on ingested records |
+| `tests/test_resilience_perf.py` | transient-vs-permanent classification, retry/give-up behaviour, TTL cache, parallel embedding order, ACL metadata on ingested records, text extraction from a real PDF and rejection of non-PDF bytes |
 
 ### Live results (AWS Bedrock eu-north-1, Pinecone, Neon Postgres; 2026-12-14)
 

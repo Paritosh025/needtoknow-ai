@@ -45,6 +45,17 @@ jobs:
       - name: Lint (ruff)
         run: ruff check .
 
+      - name: Security Scan of Our Code (bandit)
+        run: bandit -r app worker scripts -q
+
+      # orjson (only pulled in by pinecone, never imported by our code) has
+      # 4 known advisories with no fixed release yet: ignored until one ships.
+      - name: Dependency Vulnerability Audit (pip-audit)
+        run: >-
+          pip-audit -r requirements.txt --progress-spinner off
+          --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404
+          --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
+
       - name: Unit, API and Tenant-Isolation Tests (offline)
         run: pytest -rA --durations=5
 

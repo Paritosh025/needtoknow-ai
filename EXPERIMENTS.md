@@ -362,7 +362,9 @@ test from a separate host against the EC2 deployment.
 
 | Claim | Number | Command |
 | --- | --- | --- |
-| Automated tests | 159 passing, fully offline | `pytest` |
+| Automated tests | 161 passing, fully offline | `pytest` |
+| Static security scan of our code | 0 findings in 2,183 lines | `bandit -r app worker scripts` |
+| Known library vulnerabilities | 76 found in 3 libraries, 0 after upgrades (4 in orjson ignored: no fix released) | `pip-audit -r requirements.txt` |
 | Cross-tenant / cross-group leaks | 0 of 660 retrieved passages | `pytest tests/test_acl.py -s` |
 | Injection block rate / FP rate (regex) | 92.3% / 0.0% (88.5% before normalisation) | `python eval/run_guardrail_eval.py` |
 | Output leak catch rate / FP rate (regex) | 100% / 0.0% (93.3% before the prose-password rule) | same |

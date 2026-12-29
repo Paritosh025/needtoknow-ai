@@ -8,7 +8,7 @@ from app import aws
 from app.cache import TTLCache
 from app.fakes import HashEmbedder
 from app.resilience import DependencyError, is_transient, resilient
-from worker.ingest import build_records, chunks
+from worker.ingest import build_records, chunks, parse
 
 
 def client_error(code: str, status: int = 400) -> ClientError:
@@ -179,3 +179,39 @@ def test_presigned_upload_url_uses_regional_endpoint(monkeypatch):
     finally:
         settings.cache_clear()
         aws.client.cache_clear()
+
+
+def _minimal_pdf(text: str) -> bytes:
+    """Build a one-page PDF with real text, so parse() is tested on PDF bytes."""
+    stream = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET".encode()
+    objs = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+        b"/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+        b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    out, offsets = b"%PDF-1.4\n", []
+    for i, body in enumerate(objs, 1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n" % i + body + b"\nendobj\n"
+    xref = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objs) + 1)
+    out += b"".join(b"%010d 00000 n \n" % o for o in offsets)
+    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objs) + 1, xref)
+    return out
+
+
+def test_parse_extracts_text_from_a_real_pdf():
+    pages = parse(_minimal_pdf("Travel allowance is 30 EUR"), ".pdf")
+    assert len(pages) == 1
+    assert pages[0][0] == 1
+    assert "Travel allowance is 30 EUR" in pages[0][1]
+
+
+def test_parse_rejects_bytes_that_are_not_a_pdf():
+    from pypdf.errors import PdfReadError, PdfStreamError
+
+    with pytest.raises((PdfReadError, PdfStreamError)):
+        parse(b"this is not a pdf", ".pdf")
