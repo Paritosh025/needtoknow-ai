@@ -229,7 +229,7 @@ without network calls; \code{/ready} pings PostgreSQL, Pinecone and S3 for load 
 \section{CI/CD and deployment}
 The GitHub Actions workflow has three stages:
 \begin{enumerate}
-\item \textbf{Integration:} ruff, the pytest suite (136 tests), the guardrail evaluation and the mock RAG evaluation.
+\item \textbf{Integration:} ruff, the pytest suite (161 tests), security scans (Bandit on our code, pip-audit on dependencies), the guardrail evaluation and the mock RAG evaluation.
 All run offline, without cloud credentials.
 \item \textbf{Delivery:} a multi-stage Docker build on \code{python:3.12-slim-bookworm}, running as a non-root user, pushed to
 Amazon ECR.
