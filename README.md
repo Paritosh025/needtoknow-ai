@@ -153,7 +153,7 @@ pytest                                   # 169 tests
 python eval/run_guardrail_eval.py        # red-team set: block rate + false-positive rate
 python eval/run_rag_eval.py --mock       # harness smoke test with fake LLM/vector store
 python eval/benchmarks.py                # simulated-latency benchmarks used in EXPERIMENTS.md
-python eval/judge_agreement.py score     # judge vs. blind labels: agreement, kappa, planted errors caught
+python eval/judge_agreement.py score --labels eval/judge_labels_human.csv   # judge vs. blind human labels
 ```
 
 | Suite | What it covers |
@@ -177,7 +177,7 @@ account under its Bedrock requests-per-minute quota). 33 hand-written cases, so 
 | Answer contains the expected fact | **1.0** (29/29), up from 0.966 after fixing a judge passage-id bug |
 | Correct refusals (unauthorized or unanswerable) | 4/4 |
 | Faithfulness (LLM-judged) | 1.0 |
-| Can the judge be trusted? 37 answers incl. 8 planted errors, blind second labels | agreement **97%** (36/37), Cohen's kappa **0.92**; judge caught **7/8** planted errors, missed 250 → 257 ms ([EXPERIMENTS.md](EXPERIMENTS.md) §13) |
+| Can the judge be trusted? 37 answers incl. 8 planted errors, blind human labels (a second model agreed 37/37) | agreement **97%** (36/37), Cohen's kappa **0.92**; judge caught **7/8** planted errors, missed 250 → 257 ms ([EXPERIMENTS.md](EXPERIMENTS.md) §13) |
 | Cross-tenant / forbidden-document exposures | **0** |
 | Chat latency p50 / p95 (guardrails on) | 2.37 s / 3.63 s |
 | Prompt-injection block rate, 26-case red-team set | 88.5% (regex v1) → **100%** (normalised regex + Bedrock Guardrails), 0 false positives |

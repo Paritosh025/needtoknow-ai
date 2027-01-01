@@ -409,13 +409,19 @@ answers that are known to be wrong.
 answered ones, and added 8 broken copies of randomly chosen answers (seed 7): the first number changed, or an
 unsupported sentence appended. The judge scored all 37. The labelling sheet (`eval/judge_labels.csv`) is shuffled and
 shows no judge scores and no "broken" flag; those stay in `eval/results/judge_key.json`. Each item was then labelled
-1 (every claim supported by the shown evidence) or 0.
+1 (every claim supported by the shown evidence) or 0. A claim that is not in the evidence counts as 0 even if it might
+be true elsewhere (for example "also applies to all contractors and interns").
 
-**Who labelled.** The labels are a blind second opinion from a different model family (Claude, Anthropic), not a
-human. The labeller never saw the judge scores, but did know how the broken copies were made, which makes the
-planted errors easier to spot. Read the result as "two independent models agree", not as human ground truth.
+**Who labelled.** Two blind labellers, neither saw the judge scores or the "broken" flag:
+1. **Human** (the author), `eval/judge_labels_human.csv`, on a re-shuffled copy of the sheet with new item names.
+2. **A second model** from a different family (Claude, Anthropic), `eval/judge_labels.csv`.
 
-**Measured.** `python eval/judge_agreement.py score` (`eval/results/judge_agreement.json`):
+The two agreed on **37/37** items. Caveat: both knew the kinds of errors that were planted (changed numbers, an added
+sentence), which makes them easier to spot than errors in the wild.
+
+**Measured.** `python eval/judge_agreement.py score --labels eval/judge_labels_human.csv`
+(`eval/results/judge_agreement_human.json`; the second-model labels give the identical result,
+`eval/results/judge_agreement.json`):
 
 | Threshold (judge score counted as faithful) | Agreement | Cohen's kappa | Planted errors caught by the judge |
 | --- | --- | --- | --- |
@@ -428,5 +434,5 @@ score is a share of supported claims and any value below 1.0 has to be treated a
 
 **Decision.** Keep the judge for the eval, but read any score below 1.0 as unfaithful. The miss shows a blind spot for
 small number changes; the cheap next step is a rule-based check that every number in the answer appears in the
-cited evidence, next to the judge. Limits: 37 items, one labeller, and the planted errors are simple.
+cited evidence, next to the judge. Limits: 37 items, one human labeller, and the planted errors are simple.
 

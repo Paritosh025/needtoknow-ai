@@ -1,0 +1,14 @@
+{
+  "n": 37,
+  "threshold": 0.8,
+  "agreement": 0.973,
+  "cohen_kappa": 0.9165,
+  "confusion": {
+    "both_ok": 29,
+    "both_bad": 7,
+    "judge_ok_human_bad": 1,
+    "judge_bad_human_ok": 0
+  },
+  "perturbed_caught_by_judge": "7/8",
+  "perturbed_caught_by_human": "8/8"
+}
