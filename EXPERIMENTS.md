@@ -362,7 +362,7 @@ test from a separate host against the EC2 deployment.
 
 | Claim | Number | Command |
 | --- | --- | --- |
-| Automated tests | 161 passing, fully offline | `pytest` |
+| Automated tests | 169 passing, fully offline | `pytest` |
 | Static security scan of our code | 0 findings in 2,183 lines | `bandit -r app worker scripts` |
 | Known library vulnerabilities | 76 found in 3 libraries, 0 after upgrades (4 in orjson ignored: no fix released) | `pip-audit -r requirements.txt` |
 | Cross-tenant / cross-group leaks | 0 of 660 retrieved passages | `pytest tests/test_acl.py -s` |
@@ -398,4 +398,35 @@ Same 33 questions, no tuning, run from the laptop against live Bedrock, Pinecone
 hit-rate@5 1.0, answers **29/29**, refusals 4/4, forbidden-document exposures **0**, LLM-judged faithfulness 0.991
 (one answer scored slightly below 1.0), judge share again 21/200 passages (10.5%), latency p50 / p95 **1.53 s / 2.05 s**
 (faster than the 2.37 / 3.63 s saved run). File: `eval/results/rag_live_recheck_2026-12-15.json`.
+
+## 13. Can the faithfulness judge be trusted?
+
+**Problem.** Every live run reports LLM-judged faithfulness of about 1.0. That number is only as good as the judge
+(Bedrock, `BEDROCK_JUDGE_MODEL`). If every answer is correct, "the judge agrees" proves nothing, so the check needs
+answers that are known to be wrong.
+
+**Method.** `python eval/judge_agreement.py export --pace 2` (live, 2027-01-01) ran the 33 questions, kept the 29
+answered ones, and added 8 broken copies of randomly chosen answers (seed 7): the first number changed, or an
+unsupported sentence appended. The judge scored all 37. The labelling sheet (`eval/judge_labels.csv`) is shuffled and
+shows no judge scores and no "broken" flag; those stay in `eval/results/judge_key.json`. Each item was then labelled
+1 (every claim supported by the shown evidence) or 0.
+
+**Who labelled.** The labels are a blind second opinion from a different model family (Claude, Anthropic), not a
+human. The labeller never saw the judge scores, but did know how the broken copies were made, which makes the
+planted errors easier to spot. Read the result as "two independent models agree", not as human ground truth.
+
+**Measured.** `python eval/judge_agreement.py score` (`eval/results/judge_agreement.json`):
+
+| Threshold (judge score counted as faithful) | Agreement | Cohen's kappa | Planted errors caught by the judge |
+| --- | --- | --- | --- |
+| ≥ 0.8 (used) | **97.3% (36/37)** | **0.92** | **7/8** |
+| ≥ 0.5 | 89.2% (33/37) | 0.61 | 4/8 |
+
+All 29 real answers were labelled faithful by both. The judge missed one planted error: "below 257 milliseconds"
+where the evidence says 250 (score 1.0). It gave 0.5, not 0, to answers where one of two claims was wrong, so the
+score is a share of supported claims and any value below 1.0 has to be treated as a failure.
+
+**Decision.** Keep the judge for the eval, but read any score below 1.0 as unfaithful. The miss shows a blind spot for
+small number changes; the cheap next step is a rule-based check that every number in the answer appears in the
+cited evidence, next to the judge. Limits: 37 items, one labeller, and the planted errors are simple.
 

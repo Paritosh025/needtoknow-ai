@@ -134,7 +134,7 @@ Six tables, all keyed by `tenant_id` (`infra/schema.sql`):
 ## 9. CI/CD and deployment
 
 `.github/workflows/cicd.yaml` ("NeedToKnow CI/CD"):
-1. **Integration:** ruff, pytest (161 tests), security scans (Bandit on our code, pip-audit on dependencies), guardrail eval and mock RAG eval, all offline.
+1. **Integration:** ruff, pytest (169 tests), security scans (Bandit on our code, pip-audit on dependencies), guardrail eval and mock RAG eval, all offline.
 2. **Delivery:** multi-stage Docker build (`python:3.12.11-slim-bookworm`, non-root user) pushed to Amazon ECR.
 3. **Deployment:** a self-hosted runner on EC2 (`needtoknow-ec2`) logs in to ECR with the instance role, pulls the
    image, validates the host configuration, replaces the container and checks `/health` and `/ready` before

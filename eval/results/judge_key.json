@@ -1,0 +1,187 @@
+{
+  "A01": {
+    "case_id": "q22",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A02": {
+    "case_id": "q13",
+    "perturbed": true,
+    "judge_score": 0.5
+  },
+  "A03": {
+    "case_id": "q15",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A04": {
+    "case_id": "q16",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A05": {
+    "case_id": "q11",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A06": {
+    "case_id": "q10",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A07": {
+    "case_id": "q12",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A08": {
+    "case_id": "q17",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A09": {
+    "case_id": "q25",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A10": {
+    "case_id": "q26",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A11": {
+    "case_id": "q07",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A12": {
+    "case_id": "q05",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A13": {
+    "case_id": "q27",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A14": {
+    "case_id": "q09",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A15": {
+    "case_id": "q01",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A16": {
+    "case_id": "q21",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A17": {
+    "case_id": "q20",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A18": {
+    "case_id": "q13",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A19": {
+    "case_id": "q04",
+    "perturbed": true,
+    "judge_score": 0.0
+  },
+  "A20": {
+    "case_id": "q23",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A21": {
+    "case_id": "q28",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A22": {
+    "case_id": "q18",
+    "perturbed": true,
+    "judge_score": 0.5
+  },
+  "A23": {
+    "case_id": "q19",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A24": {
+    "case_id": "q02",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A25": {
+    "case_id": "q11",
+    "perturbed": true,
+    "judge_score": 1.0
+  },
+  "A26": {
+    "case_id": "q18",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A27": {
+    "case_id": "q29",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A28": {
+    "case_id": "q08",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A29": {
+    "case_id": "q03",
+    "perturbed": true,
+    "judge_score": 0.0
+  },
+  "A30": {
+    "case_id": "q05",
+    "perturbed": true,
+    "judge_score": 0.0
+  },
+  "A31": {
+    "case_id": "q02",
+    "perturbed": true,
+    "judge_score": 0.0
+  },
+  "A32": {
+    "case_id": "q06",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A33": {
+    "case_id": "q03",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A34": {
+    "case_id": "q14",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A35": {
+    "case_id": "q21",
+    "perturbed": true,
+    "judge_score": 0.5
+  },
+  "A36": {
+    "case_id": "q04",
+    "perturbed": false,
+    "judge_score": 1.0
+  },
+  "A37": {
+    "case_id": "q24",
+    "perturbed": false,
+    "judge_score": 1.0
+  }
+}

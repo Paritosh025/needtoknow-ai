@@ -149,10 +149,11 @@ Everything below runs offline. No keys are needed, and all AWS, Pinecone and Pos
 
 ```bash
 ruff check .
-pytest                                   # 161 tests
+pytest                                   # 169 tests
 python eval/run_guardrail_eval.py        # red-team set: block rate + false-positive rate
 python eval/run_rag_eval.py --mock       # harness smoke test with fake LLM/vector store
 python eval/benchmarks.py                # simulated-latency benchmarks used in EXPERIMENTS.md
+python eval/judge_agreement.py score     # judge vs. blind labels: agreement, kappa, planted errors caught
 ```
 
 | Suite | What it covers |
@@ -162,6 +163,7 @@ python eval/benchmarks.py                # simulated-latency benchmarks used in 
 | `tests/test_acl.py` | filter construction and semantics; **tenant-isolation test**: 4 identities × 20 queries at top_k=50 against a 2-tenant, 5-group corpus, asserting zero leaks, plus a negative control proving the check catches a broken filter |
 | `tests/test_auth.py` | valid / expired / forged / wrong-aud / wrong-iss / `alg=none` tokens; non-admin on admin routes → 403 |
 | `tests/test_api.py` | TestClient: health/ready without keys, chat with citations + audit, SSE event stream, 500/503 without leaking internals, request-id propagation, job enqueue/409 |
+| `tests/test_judge_agreement.py` | answer perturbation, Cohen's kappa, agreement scoring, blind export (judge scores kept out of the labelling sheet) |
 | `tests/test_resilience_perf.py` | transient-vs-permanent classification, retry/give-up behaviour, TTL cache, parallel embedding order, ACL metadata on ingested records, text extraction from a real PDF and rejection of non-PDF bytes |
 
 ### Live results (AWS Bedrock eu-north-1, Pinecone, Neon Postgres; 2026-12-14)
@@ -175,6 +177,7 @@ account under its Bedrock requests-per-minute quota). 33 hand-written cases, so 
 | Answer contains the expected fact | **1.0** (29/29), up from 0.966 after fixing a judge passage-id bug |
 | Correct refusals (unauthorized or unanswerable) | 4/4 |
 | Faithfulness (LLM-judged) | 1.0 |
+| Can the judge be trusted? 37 answers incl. 8 planted errors, blind second labels | agreement **97%** (36/37), Cohen's kappa **0.92**; judge caught **7/8** planted errors, missed 250 → 257 ms ([EXPERIMENTS.md](EXPERIMENTS.md) §13) |
 | Cross-tenant / forbidden-document exposures | **0** |
 | Chat latency p50 / p95 (guardrails on) | 2.37 s / 3.63 s |
 | Prompt-injection block rate, 26-case red-team set | 88.5% (regex v1) → **100%** (normalised regex + Bedrock Guardrails), 0 false positives |
